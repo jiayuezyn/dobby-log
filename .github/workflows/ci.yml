@@ -1,0 +1,14 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: sh tests/smoke.sh
+      - name: no personal data in examples
+        run: "! grep -rEi '(@[a-z0-9-]+\\.(com|my)|[0-9]{6}-[0-9]{2}-[0-9]{4})' examples/"
+      - uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }

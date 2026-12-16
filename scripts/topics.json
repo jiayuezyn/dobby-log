@@ -1,0 +1,16 @@
+[
+ ["UI / frontend", "product", "(\\bui\\b|frontend|css|layout|component|theme|responsive|tooltip)"],
+ ["API / backend", "product", "(\\bapi\\b|endpoint|route|handler|backend|server)"],
+ ["Data / analytics", "product", "(chart|analytics|metric|report|export|dashboard)"],
+ ["Permissions / auth", "infra", "(\\bauth\\b|permission|\\brbac\\b|token|credential|secret)"],
+ ["DB / migrations", "infra", "(migrat|schema|\\bdb\\b|database|seed|sql)"],
+ ["Deploy / CI", "infra", "(deploy|docker|\\bci\\b|pipeline|release|rollback)"],
+ ["Bugs / fixes", "infra", "(\\bfix\\b|\\bbug\\b|regression|crash|\\b404\\b|\\b500\\b|stuck|flaky)"],
+ ["Testing", "infra", "(\\btest|coverage|e2e|smoke|lint)"],
+ ["Planning / specs", "growth", "(\\bprd\\b|spec\\b|roadmap|plan\\b|design doc|estimate)"],
+ ["Learning / study", "growth", "(learn|study|course|read|practice|drill|exam)"],
+ ["Fitness / health", "personal", "(gym|run\\b|workout|sleep|diet|squat|walk)"],
+ ["Admin / chores", "personal", "(invoice|tax|bill|renew|book|schedule|email)"],
+ ["Agent tooling", "meta", "(agent|dlog|prompt|\\bllm\\b|mcp|hook|skill)"],
+ ["Writing / comms", "growth", "(blog|post|write-up|doc\\b|slides|talk|meeting)"]
+]

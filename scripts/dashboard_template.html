@@ -1,0 +1,672 @@
+<meta charset="utf-8">
+<title>Dobby Log</title>
+<script>/*__CYTOSCAPE__*/</script>
+<style>
+/* Dobby Log v2 — four tabs (Today · Log · Growth · Explore), glass cards, readable type.
+   Rules: body 15px, nothing under 13px except timestamps, mono only for times/ids, one accent, status = dot + word. */
+:root{
+  --base:#e9f0f3; --bg1:#b9e6e0; --bg2:#ecc9f2; --bg3:#c2d6fa;
+  --glass:rgba(255,255,255,.68); --glass-2:rgba(255,255,255,.86); --edge:rgba(255,255,255,.8); --line:rgba(19,34,42,.13);
+  --fg:#13222a; --muted:#3f525c; --faint:#586c76;
+  --accent:#0b6f6a; --accent-fg:#fff; --accent-soft:rgba(11,111,106,.13);
+  --done:#1f7a4d; --progress:#946200; --blocked:#b3261e; --approval:#8a3fb0; --dispatched:#2f5fb3; --note:#566872;
+  --shadow:0 8px 30px rgba(19,34,42,.08);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --base:#0b1318; --bg1:#0f2a2c; --bg2:#26173a; --bg3:#122340;
+    --glass:rgba(24,34,42,.66); --glass-2:rgba(28,40,50,.88); --edge:rgba(255,255,255,.13); --line:rgba(255,255,255,.14);
+    --fg:#eaf2f5; --muted:#b6c7cf; --faint:#95a9b3;
+    --accent:#4fd1c7; --accent-fg:#06201e; --accent-soft:rgba(79,209,199,.16);
+    --done:#5fd39a; --progress:#f0b84a; --blocked:#ff8a80; --approval:#cf9cf0; --dispatched:#8db6ff; --note:#9fb2bb;
+    --shadow:0 8px 30px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--fg);font:15px/1.55 var(--sans);
+  background:
+    radial-gradient(1200px 720px at 6% -8%, var(--bg1), transparent 62%),
+    radial-gradient(1000px 700px at 100% 0%, var(--bg2), transparent 58%),
+    radial-gradient(900px 700px at 50% 112%, var(--bg3), transparent 62%),
+    var(--base);
+  background-attachment:fixed}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.app{max-width:2200px;margin:0 auto;padding:16px clamp(16px,2.4vw,44px) 56px}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--glass-2)}}
+.card{padding:18px 20px;margin:0 0 14px}
+h1,h2,h3,p{margin:0}
+h2{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:.02em;margin:0 0 10px;display:flex;align-items:baseline;gap:8px}
+h2 .n{font-weight:500;color:var(--faint)}
+.muted{color:var(--muted)} .faint{color:var(--faint)}
+.mono{font-family:var(--mono);font-size:13px}
+
+/* header */
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 12px 10px 18px;margin:0 0 16px;position:sticky;top:10px;z-index:5}
+.brand{font-size:18px;font-weight:700;letter-spacing:-.01em;margin-right:auto}
+.brand small{font-size:13px;font-weight:400;color:var(--muted);margin-left:8px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{border:0;background:transparent;padding:7px 14px;border-radius:999px;cursor:pointer;color:var(--muted);font-weight:500}
+.tab:hover{background:var(--accent-soft);color:var(--fg)}
+.tab[aria-selected=true]{background:var(--accent);color:var(--accent-fg)}
+.search{display:flex;align-items:center;gap:6px;background:var(--glass-2);border:1px solid var(--line);border-radius:999px;padding:0 12px;min-width:200px}
+.search input{border:0;background:transparent;padding:8px 0;width:100%;outline:none}
+.search kbd{font:12px var(--mono);color:var(--faint);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+
+/* chips, dots */
+.chip{display:inline-block;font-size:13px;padding:1px 9px;border-radius:999px;background:var(--accent-soft);color:var(--fg);white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--note);flex:none}
+.s-done{--c:var(--done)} .s-progress{--c:var(--progress)} .s-blocked{--c:var(--blocked)} .s-approval{--c:var(--approval)} .s-dispatched{--c:var(--dispatched)} .s-note,.s-none{--c:var(--note)}
+.dot.s-done,.dot.s-progress,.dot.s-blocked,.dot.s-approval,.dot.s-dispatched,.dot.s-note,.dot.s-none{background:var(--c)}
+.stat{font-size:13px;color:var(--c,var(--muted));font-weight:600}
+.btn{border:1px solid var(--line);background:var(--glass-2);padding:6px 14px;border-radius:999px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.primary:hover{color:var(--accent-fg);filter:brightness(1.08)}
+.link{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.link.plain{color:var(--fg);text-decoration:none;font-weight:500}
+.link.plain:hover{color:var(--accent)}
+
+/* TODAY */
+.hello{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:0 4px 12px;color:var(--muted)}
+.next{padding:22px 24px;margin:0 0 14px;border-left:5px solid var(--c,var(--accent))}
+.next .lbl{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.next .big{font-size:22px;line-height:1.3;font-weight:650;letter-spacing:-.01em}
+.next .nx{margin:8px 0 14px;color:var(--muted);font-size:16px}
+.next .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start}
+.grid3{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.grid3>div,.grid3>aside{min-width:0}
+.wide-only{display:none}
+.rb{display:grid;grid-template-columns:minmax(70px,120px) minmax(0,1fr) 34px;gap:10px;align-items:center;padding:3px 0;font-size:14px}
+.rb i{display:block;height:8px;border-radius:5px;background:var(--accent-soft)}
+.rb i b{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.rb span:last-child{text-align:right;color:var(--muted)}
+.rd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:9px 0;border-top:1px solid var(--line)}
+.rd:first-of-type{border-top:0}
+.rd .hl{color:var(--muted);font-size:14px;grid-column:2}
+.trow{border-top:1px solid var(--line)}
+.trow:first-of-type{border-top:0}
+.trow summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 2px}
+.trow summary::-webkit-details-marker{display:none}
+.trow summary:hover .tt{color:var(--accent)}
+.tt{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tn{grid-column:2/4;color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.age{font-size:13px;color:var(--faint);white-space:nowrap}
+.tbody{padding:2px 0 14px 22px;display:grid;gap:8px}
+.more{margin-top:8px;display:flex;justify-content:space-between;align-items:center;color:var(--muted)}
+.big-num{font-size:44px;line-height:1;font-weight:700;letter-spacing:-.02em}
+.trio{display:flex;gap:22px;flex-wrap:wrap;margin:2px 0 14px}
+.trio div{min-width:64px}
+.trio span{display:block;font-size:13px;color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:5px;height:60px}
+.bars i{flex:1;display:flex;flex-direction:column;justify-content:flex-end;min-width:6px}
+.bars b{display:block;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px}
+.bars b.o{background:color-mix(in srgb,var(--accent) 38%,transparent);border-radius:0}
+.barlab{display:flex;gap:5px;margin-top:4px}
+.barlab span{flex:1;text-align:center;font-size:12px;color:var(--faint);min-width:6px}
+details.fold>summary{cursor:pointer;color:var(--muted);font-weight:500;padding:2px 0}
+details.fold>summary:hover{color:var(--accent)}
+details.fold[open]>summary{margin-bottom:10px}
+.empty{color:var(--muted);padding:6px 0}
+
+/* LOG */
+.cols{display:grid;grid-template-columns:176px minmax(0,1fr);gap:16px;align-items:start}
+.dsum{position:sticky;top:84px;max-height:calc(100vh - 104px);overflow:auto}
+.rail{position:sticky;top:84px;max-height:calc(100vh - 104px);overflow:auto;padding:8px}
+.rail .mo{font-size:13px;font-weight:600;color:var(--faint);padding:10px 10px 4px}
+.rail button{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;background:transparent;text-align:left;padding:6px 10px;border-radius:10px;cursor:pointer;color:var(--fg)}
+.rail button:hover{background:var(--accent-soft)}
+.rail button[aria-current=true]{background:var(--accent);color:var(--accent-fg)}
+.rail .c{color:inherit;opacity:.75;font-size:13px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.pill{border:1px solid var(--line);background:var(--glass-2);padding:3px 12px;border-radius:999px;cursor:pointer;font-size:14px}
+.pill[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+select{background:var(--glass-2);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.dayh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 4px 10px}
+.dayh h2{font-size:22px;color:var(--fg);margin:0;letter-spacing:-.01em}
+.concl{padding:16px 20px;margin:0 0 12px}
+.concl p{font-size:16px}
+.entry{border-top:1px solid var(--line)}
+.entry:first-child{border-top:0}
+.ehead{display:block;width:100%;text-align:left;border:0;background:transparent;padding:12px 4px;cursor:pointer}
+.ehead:hover .et{color:var(--accent)}
+.l1{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.t{font:12.5px var(--mono);color:var(--faint)}
+.et{font-weight:600}
+.l2{margin:3px 0 0 0;color:var(--muted)}
+.l3{margin:2px 0 0 0;color:var(--muted);font-size:14px}
+.l3 b{color:var(--fg);font-weight:600}
+.ebody{padding:2px 4px 16px 4px;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px}
+.row>b{font-size:13px;color:var(--faint);font-weight:600;padding-top:1px}
+.row>div{max-width:96ch;overflow-wrap:anywhere}
+.ebody code,.concl code,.tbody code{font:13px var(--mono);background:var(--accent-soft);padding:1px 5px;border-radius:5px}
+.ebody ul,.concl ul{margin:4px 0;padding-left:20px}
+.hit{outline:2px solid var(--accent);border-radius:10px;background:var(--accent-soft)}
+
+/* GROWTH */
+.verdict{padding:22px 24px;margin:0 0 14px}
+.verdict .big{font-size:20px;line-height:1.35;font-weight:650;letter-spacing:-.01em}
+.verdict .coach{margin-top:8px;color:var(--muted);font-style:italic}
+.sug{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:14px 0;border-top:1px solid var(--line)}
+.sug:first-of-type{border-top:0}
+.sug .n{font-weight:700;font-size:18px;color:var(--accent);line-height:1.3}
+.sug .h{font-weight:600;font-size:16px}
+.sug .a{color:var(--muted);margin-top:2px}
+.sug details{grid-column:2;margin-top:6px}
+.sug summary{cursor:pointer;color:var(--faint);font-size:14px}
+.sug ul{margin:6px 0 0;padding:0;list-style:none}
+.sug li{padding:3px 0;font-size:14px;color:var(--muted)}
+.one{padding:18px 22px;margin:0 0 14px;background:var(--accent-soft)}
+.one b{display:block;font-size:13px;color:var(--muted);margin-bottom:2px}
+.tbl{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th,.tbl td{padding:6px 8px;text-align:right;border-top:1px solid var(--line)}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{color:var(--faint);font-weight:600;border-top:0;font-size:13px}
+.pat{display:grid;grid-template-columns:140px minmax(0,1fr) 150px;gap:10px;align-items:center;padding:3px 0;font-size:14px}
+.pat i{display:block;height:8px;border-radius:5px;background:var(--accent-soft)}
+.pat i b{display:block;height:100%;border-radius:5px;background:var(--accent)}
+
+/* EXPLORE */
+.sub{display:flex;gap:6px;margin:0 0 12px}
+.heat{display:grid;gap:3px;font-size:13px}
+.hr{display:grid;grid-template-columns:92px repeat(24,minmax(8px,1fr)) 36px;gap:3px;align-items:center}
+.hr i{display:block;height:22px;border-radius:4px;background:var(--accent-soft)}
+.hr i.l1{background:color-mix(in srgb,var(--accent) 35%,transparent)}
+.hr i.l2{background:color-mix(in srgb,var(--accent) 65%,transparent)}
+.hr i.l3{background:var(--accent)}
+.hr i.late.l1,.hr i.late.l2,.hr i.late.l3{background:var(--blocked);opacity:.85}
+.hr .ax{font-size:12px;color:var(--faint)}
+.kan{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:start}
+.kcol{padding:14px}
+.kcol h3{font-size:14px;font-weight:600;margin:0 0 8px;display:flex;gap:8px;align-items:center}
+.kc{padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.kc:first-of-type{border-top:0}
+.kc small{display:block;color:var(--faint);font-size:13px}
+#cy{height:calc(100vh - 300px);min-height:480px;border-radius:14px;background:var(--glass-2)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 18px;z-index:9}
+.toast[hidden]{display:none}
+.legend{margin:18px 4px 0;color:var(--faint);font-size:13px}
+
+@media (min-width:1300px){
+  .cols{grid-template-columns:184px minmax(0,1fr) minmax(300px,380px)}
+  .wide-only{display:block}
+  .narrow-only{display:none}
+}
+@media (max-width:1400px){
+  .grid3{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+  .grid3>:nth-child(3){grid-column:1/-1}
+}
+@media (max-width:860px){
+  .grid2,.grid3{grid-template-columns:1fr}
+  .cols{grid-template-columns:1fr}
+  .rail{position:static;max-height:none;display:flex;overflow-x:auto;gap:4px;padding:6px}
+  .rail .mo{display:none}
+  .rail button{width:auto;white-space:nowrap}
+  .search{min-width:0;flex:1 1 160px}
+  .pat{grid-template-columns:110px minmax(0,1fr) 90px}
+  .hr{grid-template-columns:70px repeat(24,minmax(5px,1fr)) 0}
+  .hr .ax:last-child{display:none}
+}
+</style>
+
+<div class="app">
+  <header class="top glass">
+    <h1 class="brand">Dobby Log <small id="meta"></small></h1>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Views"></nav>
+    <label class="search"><span class="faint" aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Search all days" aria-label="Search every log entry"><kbd>/</kbd></label>
+  </header>
+  <main id="view"></main>
+  <p class="legend" id="legend"></p>
+</div>
+<div class="toast glass" id="toast" hidden></div>
+
+<script>
+const CONFIG = /*__CONFIG__*/{};
+const SETUP = /*__SETUP__*/{};
+const DAYS = /*__DATA__*/[];
+const GROWTH = /*__GROWTH__*/[];
+const PROFILE_MD = /*__PROFILE__*/'';
+const TOPICS = /*__TOPICS__*/[];
+
+/* ───────── helpers ───────── */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const one = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
+const clip = (s, n) => { s = one(s); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; };
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const dObj = (d) => new Date(d + 'T00:00:00');
+const wd = (d) => WD[dObj(d).getDay()];
+const ymd = (x) => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+const prevDay = (d) => { const x = dObj(d); x.setDate(x.getDate() - 1); return ymd(x); };
+const dayDiff = (a, b) => Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 864e5);
+const fmtDay = (d) => wd(d) + ' ' + (+d.slice(8)) + ' ' + MON[+d.slice(5, 7) - 1];
+const ageLabel = (n) => (n <= 0 ? 'today' : n + 'd');
+const f = (e, k) => { const x = (e.fields || []).find((p) => p[0].toLowerCase() === k); return x ? x[1] : ''; };
+const sentence = (s, n) => { s = one(s); const m = s.match(/^(.{40,}?[.!?])\s/); return clip(m ? m[1] : s, n); };
+const headline = (e) => one(f(e, 'sum')) || sentence(f(e, 'what') || e.text || '', 120);
+const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>')
+  .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+const mdBlock = (s) => {
+  const out = []; let list = false;
+  for (const ln of String(s || '').split('\n')) {
+    const li = ln.match(/^\s*[-*]\s+(.*)/);
+    if (li) { if (!list) { out.push('<ul>'); list = true; } out.push('<li>' + md(li[1]) + '</li>'); continue; }
+    if (list) { out.push('</ul>'); list = false; }
+    if (/^#{3,4}\s/.test(ln)) out.push('<p><b>' + md(ln.replace(/^#+\s*/, '')) + '</b></p>');
+    else if (ln.trim()) out.push('<p>' + md(ln) + '</p>');
+  }
+  if (list) out.push('</ul>');
+  return out.join('');
+};
+const STATUS_LABEL = { done: 'Done', progress: 'In progress', dispatched: 'Dispatched', approval: 'Needs you', blocked: 'Blocked', note: 'Note', none: 'Note' };
+const OPEN = new Set(['progress', 'blocked', 'approval', 'dispatched']);
+const COACHES = {
+  drill: { name: 'Sergeant Iron', open: 'Report. No excuses accepted, only results.', close: 'Now move.' },
+  mirror: { name: 'The Mirror', open: 'I will not praise you. I will only show you.', close: 'What are you still doing here?' },
+  strategist: { name: 'The Strategist', open: 'Every hour is capital. Here is the return.', close: 'Cut what does not compound.' },
+  gardener: { name: 'The Gardener', open: 'Growth has seasons. Let us check the roots.', close: 'Water daily. Height follows.' },
+  kinetic: { name: 'The Kinetic', open: 'Energy check. Here are your reps.', close: 'One more round. Go.' },
+};
+const COACH = COACHES[CONFIG.coach] || COACHES.drill;
+const MIRROR_QS = [
+  'What did you avoid this week that would have taken ten minutes?',
+  'Which open thread have you explained three times but not finished once?',
+  'Where did you choose comfortable work over important work?',
+  'What decision are you postponing that quietly costs you every day?',
+  'Who is blocked by your silence right now?',
+  'What would "done" mean for the thing you keep almost finishing?',
+  'Where did speed this week create debt for next week?',
+];
+
+/* ───────── data model ───────── */
+const byDate = Object.fromEntries(DAYS.map((d) => [d.date, d]));
+const ALL = [];
+for (const d of DAYS) for (const e of d.entries) {
+  const title = one(e.title);
+  const repo = ((e.repo || (title.match(/^([^:—]{2,28}):/) || [])[1] || 'general') + '').toLowerCase().split(/[\/ ]/)[0].trim() || 'general';
+  const stem = title.toLowerCase().replace(/^[\w.-]{2,28}:\s*/, '').replace(/[^a-z0-9一-鿿 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  ALL.push(Object.assign({}, e, { date: d.date, title, repo, stem, sk: d.date + ' ' + (e.time || '00:00').padStart(5, '0'), hour: e.time ? +e.time.split(':')[0] : 12 }));
+}
+ALL.sort((a, b) => a.sk.localeCompare(b.sk));
+ALL.forEach((e, i) => { e.id = i; });
+const TODAY = DAYS.length ? DAYS[0].date : ymd(new Date());
+const REPOS = [...new Set(ALL.map((e) => e.repo))].sort();
+const AGENTS = [...new Set(ALL.map((e) => e.agent).filter(Boolean))].sort();
+const STOP = new Set(['this', 'that', 'with', 'from', 'session', 'agent', 'user', 'stage', 'after', 'before', 'into', 'also', 'done', 'next', 'what', 'when', 'then', 'have', 'been', 'will', 'more', 'only', 'task', 'work']);
+const sig = (s) => [...new Set(one(s).toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !STOP.has(w)))];
+const OPS_RE = /(prod|production|\blive\b|outage|incident|backfill|webhook|invoice|payment|delivery|deadline|users affected|can[' ]?t (ship|deploy|sign))/i;
+const isOpsRepo = (r) => (CONFIG.ops_repos || []).some((x) => String(r).startsWith(String(x).toLowerCase()));
+const bare = (t) => t.replace(/^[^:—]{2,28}:\s*/, '');
+
+const THREADS = (() => {
+  const m = new Map();
+  for (const e of ALL) { const k = e.repo + '|' + e.stem; let t = m.get(k); if (!t) m.set(k, (t = { k, repo: e.repo, entries: [] })); t.entries.push(e); }
+  const doneBy = new Map();
+  for (const e of ALL) if (e.status === 'done') { if (!doneBy.has(e.repo)) doneBy.set(e.repo, []); doneBy.get(e.repo).push({ e, s: sig(e.title + ' ' + f(e, 'what')) }); }
+  const out = [];
+  for (const t of m.values()) {
+    t.latest = t.entries[t.entries.length - 1];
+    t.age = dayDiff(TODAY, t.latest.date);
+    t.open = OPEN.has(t.latest.status);
+    t.cls = 'closed';
+    if (t.open) {
+      const ts = new Set(sig(t.latest.title + ' ' + f(t.latest, 'next')));
+      const later = (doneBy.get(t.repo) || []).filter((x) => x.e.sk > t.latest.sk && x.s.filter((w) => ts.has(w)).length >= 2);
+      t.cls = later.length ? 'settled' : t.age >= 14 ? 'stale' : 'active';
+      const hay = (t.latest.title + ' ' + f(t.latest, 'what') + ' ' + f(t.latest, 'why') + ' ' + f(t.latest, 'next')).toLowerCase();
+      const ops = isOpsRepo(t.repo) && OPS_RE.test(hay);
+      t.urgency = (ops ? 100 : 0) + (t.latest.status === 'blocked' ? 50 : 0) + (t.latest.status === 'approval' ? 40 : 0) + Math.min(30, t.age);
+      t.tag = ops ? 'ops' : t.latest.status === 'blocked' ? 'blocked' : t.latest.status === 'approval' ? 'needs you' : t.age >= 3 ? 'aging' : '';
+    }
+    out.push(t);
+  }
+  return out;
+})();
+const ACTIVE = THREADS.filter((t) => t.cls === 'active').sort((a, b) => b.urgency - a.urgency || b.latest.sk.localeCompare(a.latest.sk));
+const CLEANUP = THREADS.filter((t) => t.cls === 'stale' || t.cls === 'settled').sort((a, b) => b.age - a.age);
+
+const inWin = (e, from, len) => { const d = dayDiff(TODAY, e.date); return d >= from && d < from + len; };
+const TAX = {
+  ui: /(^|[^a-z])(ui|design|tooltip|sidebar|css|font|theme|layout|kanban|dashboard|page|view|modal|frontend)/,
+  meta: /(^|[^a-z])(dispatch|report|packet|dlog|dobby|orchestr|worker|worktree|agent|prompt|skill|hook|mcp)/,
+  fix: /(^|[^a-z])(fix|bug|hotfix|regression|revert|rework|broken|crash|repair)/,
+  plan: /(^|[^a-z])(prd|spec|roadmap|plan|design doc|proposal|estimate)/,
+  thrash: /(^|[^a-z])(stop|paus|park|abandon|rollback|scrap|undo)/,
+  ext: /(^|[^a-z])(vendor|client|external|contract|invoice|quotation|waiting (on|for))/,
+};
+const TAX_LABEL = { ui: 'UI / look & feel', meta: 'Tooling & agents', fix: 'Fix / rework', plan: 'Planning', thrash: 'Stops & rollbacks', ext: 'Waiting on others' };
+const stats = (es) => {
+  const s = { n: es.length, shipped: es.filter((e) => e.status === 'done').length, blocked: es.filter((e) => e.status === 'blocked').length,
+    waiting: es.filter((e) => e.status === 'approval').length, late: es.filter((e) => e.hour < 4).length,
+    noWhy: es.filter((e) => one(f(e, 'why')).length < 8).length };
+  for (const k in TAX) s[k] = es.filter((e) => TAX[k].test((e.title + ' ' + f(e, 'what') + ' ' + f(e, 'why')).toLowerCase())).length;
+  return s;
+};
+const WK = ALL.filter((e) => inWin(e, 0, 7)), PW = ALL.filter((e) => inWin(e, 7, 7));
+const CUR = stats(WK), PREV = stats(PW);
+const DAYSET = new Set(DAYS.filter((d) => d.entries.length).map((d) => d.date));
+const STREAK = (() => { let n = 0, d = TODAY; while (DAYSET.has(d)) { n++; d = prevDay(d); } return n; })();
+
+/* ───────── coach: ranked suggestions, each with evidence ───────── */
+function suggestions() {
+  const out = [];
+  const recent = ALL.filter((e) => dayDiff(TODAY, e.date) < 14 && e.agent !== 'git-import');
+  const byNext = new Map();
+  for (const e of recent) { const n = one(f(e, 'next')).toLowerCase().slice(0, 80); if (n.length < 10) continue; if (!byNext.has(n)) byNext.set(n, []); byNext.get(n).push(e); }
+  for (const [n, es] of byNext) {
+    const days = new Set(es.map((e) => e.date)).size;
+    if (days >= 3) out.push({ sev: 3, h: `"${clip(n, 60)}" has been your next step on ${days} days`, a: 'Stuck. Cut it to a 15-minute first step, or ask for help today.', ev: es.slice(-5).reverse() });
+  }
+  for (const t of ACTIVE.filter((t) => t.latest.status === 'blocked')) {
+    const days = new Set(t.entries.filter((e) => e.status === 'blocked').map((e) => e.date)).size;
+    if (days >= 2) out.push({ sev: 3, h: `${t.repo}: blocked on ${days} days — ${clip(bare(t.latest.title), 60)}`, a: 'Name who can unblock it and by when. If nobody, drop it.', ev: t.entries.slice(-4).reverse() });
+  }
+  const gates = ACTIVE.filter((t) => t.latest.status === 'approval');
+  if (gates.length >= 3) out.push({ sev: 2, h: `${gates.length} decisions are waiting on you`, a: 'Answer them in one 20-minute sitting. Waiting costs more than a wrong call.', ev: gates.slice(0, 5).map((t) => t.latest) });
+  if (CUR.late >= 5) out.push({ sev: 2, h: `${CUR.late} entries after midnight this week`, a: 'Late work is fine. Keep deploys and migrations out of that window.', ev: WK.filter((e) => e.hour < 4).slice(-5).reverse() });
+  if (CUR.n >= 10 && CUR.fix >= 3 * Math.max(1, CUR.plan)) out.push({ sev: 2, h: `Rework (${CUR.fix}) far outweighs planning (${CUR.plan})`, a: 'Spec debt. Write a half-page plan before the next big task.', ev: WK.filter((e) => TAX.fix.test((e.title + ' ' + f(e, 'what')).toLowerCase())).slice(-5).reverse() });
+  if (CUR.n >= 10) {
+    const by = {}; WK.forEach((e) => { by[e.repo] = (by[e.repo] || 0) + 1; });
+    const top = Object.entries(by).sort((a, b) => b[1] - a[1]);
+    if (top[0][1] / CUR.n > 0.6) out.push({ sev: 1, h: `${Math.round((top[0][1] / CUR.n) * 100)}% of the week went into ${top[0][0]}`, a: 'Intentional? If not, timebox it and give the rest a slot.', ev: WK.filter((e) => e.repo === top[0][0]).slice(-5).reverse() });
+    else if (top.length >= 6) out.push({ sev: 1, h: `${top.length} different repos in 7 days`, a: 'Context switching is expensive. Batch work by repo.', ev: WK.slice(-5).reverse() });
+    if (CUR.noWhy / CUR.n > 0.5) out.push({ sev: 1, h: `${Math.round((CUR.noWhy / CUR.n) * 100)}% of entries have no WHY`, a: 'Future-you reads WHY first. Add one clause.', ev: WK.filter((e) => one(f(e, 'why')).length < 8).slice(-5).reverse() });
+  }
+  out.sort((a, b) => b.sev - a.sev);
+  const top3 = out.slice(0, 3);
+  if (CUR.shipped >= 3 && CUR.shipped > PREV.shipped && top3.length < 3) top3.push({ sev: 0, h: `Shipped ${CUR.shipped} this week, up from ${PREV.shipped}`, a: 'Momentum is real. Protect the habit that produced it.', ev: WK.filter((e) => e.status === 'done').slice(-5).reverse() });
+  return top3;
+}
+const SUG = suggestions();
+const delta = (a, b) => (b == null || a === b ? '' : (a > b ? '↑' : '↓') + Math.abs(a - b) + ' vs last week');
+
+/* ───────── state & router ───────── */
+const state = { tab: 'today', sub: 'activity', day: TODAY, q: '', status: new Set(), repo: '', agent: '', newest: true, focus: null, open: new Set() };
+const TABS = [['today', 'Today'], ['log', 'Log'], ['growth', 'Growth'], ['explore', 'Explore'], ['setup', 'Setup']];
+const parseHash = () => {
+  const [t, a] = location.hash.slice(1).split('/');
+  if (!TABS.some((x) => x[0] === t)) return;
+  state.tab = t;
+  if (t === 'log' && /^\d{4}-\d{2}-\d{2}$/.test(a || '') && byDate[a]) state.day = a;
+  if (t === 'explore' && ['activity', 'kanban', 'graph'].includes(a)) state.sub = a;
+};
+const setHash = () => { try { history.replaceState(null, '', '#' + state.tab + (state.tab === 'log' ? '/' + state.day : state.tab === 'explore' ? '/' + state.sub : '')); } catch (e) { /* file:// quirks */ } };
+const go = (tab, opts = {}) => { state.tab = tab; Object.assign(state, opts); render(); window.scrollTo({ top: 0 }); };
+
+/* ───────── shared fragments ───────── */
+const dot = (s) => '<span class="dot s-' + s + '" aria-hidden="true"></span>';
+const stat = (s) => '<span class="stat s-' + s + '">' + STATUS_LABEL[s] + '</span>';
+const wwn = (e) => [['What', 'what'], ['Why', 'why'], ['Next', 'next']].map(([l, k]) => f(e, k) ? '<div class="row"><b>' + l + '</b><div>' + md(f(e, k)) + '</div></div>' : '').join('');
+function entryHtml(e, withDate) {
+  const open = state.open.has(e.id), hl = headline(e), nx = OPEN.has(e.status) && f(e, 'next');
+  return '<article class="entry' + (state.focus === e.id ? ' hit' : '') + '" id="e' + e.id + '">' +
+    '<button class="ehead" data-act="toggle" data-id="' + e.id + '" aria-expanded="' + open + '">' +
+    '<div class="l1"><span class="t">' + (withDate ? e.date.slice(5) + ' ' : '') + esc(e.time || '') + '</span>' + dot(e.status) + '<span class="et">' + esc(e.title) + '</span>' +
+    '<span class="chip">' + esc(e.repo) + '</span>' + (e.status !== 'done' ? stat(e.status) : '') + '</div>' +
+    (hl && hl !== e.title ? '<p class="l2">' + md(hl) + '</p>' : '') +
+    (nx && !open ? '<p class="l3"><b>Next</b> ' + md(clip(f(e, 'next'), 140)) + '</p>' : '') + '</button>' +
+    (open ? '<div class="ebody">' + wwn(e) +
+      (e.fields || []).filter((p) => !['what', 'why', 'next', 'sum'].includes(p[0].toLowerCase())).map((p) => '<div class="row"><b>' + esc(p[0]) + '</b><div>' + md(p[1]) + '</div></div>').join('') +
+      (e.text ? '<div class="row"><b>Notes</b><div>' + mdBlock(e.text) + '</div></div>' : '') +
+      (e.agent ? '<div class="row"><b>By</b><div>' + esc(e.agent) + '</div></div>' : '') + '</div>' : '') + '</article>';
+}
+function threadRow(t) {
+  const e = t.latest, tc = t.tag === 'blocked' || t.tag === 'ops' ? 'blocked' : t.tag === 'needs you' ? 'approval' : 'progress';
+  return '<details class="trow"><summary>' + dot(e.status) + '<span class="tt">' + esc(bare(e.title)) + '</span>' +
+    '<span class="age"><span class="chip">' + esc(t.repo) + '</span> ' + (t.tag ? '<span class="stat" style="--c:var(--' + tc + ')">' + t.tag + '</span> ' : '') + ageLabel(t.age) + '</span>' +
+    '<span class="tn">' + (f(e, 'next') ? '→ ' + esc(clip(f(e, 'next'), 110)) : esc(headline(e))) + '</span></summary>' +
+    '<div class="tbody">' + wwn(e) + '<p><button class="link" data-act="goentry" data-id="' + e.id + '">Open in log</button></p></div></details>';
+}
+const q1 = (s) => String(s).replace(/(["$`\\])/g, '\\$1');
+const sweepCmd = () => CLEANUP.map((t) => 'sh scripts/dlog "' + q1(t.latest.title + ' — closed (sweep)') + '" --status done --what "settled elsewhere; thread swept" --agent sweep --repo "' + q1(t.repo) + '"').join('\n');
+
+/* ───────── TODAY ───────── */
+function viewToday() {
+  const nu = ACTIVE[0], todayEs = ALL.filter((e) => e.date === TODAY);
+  const cnt = []; { let d = TODAY; for (let i = 0; i < 14; i++) { cnt.unshift({ d, all: ALL.filter((e) => e.date === d).length, done: ALL.filter((e) => e.date === d && e.status === 'done').length }); d = prevDay(d); } }
+  const mx = Math.max(1, ...cnt.map((c) => c.all)), first = ACTIVE.slice(0, 7);
+  const n = (s) => todayEs.filter((e) => e.status === s).length;
+  const recent = ALL.filter((e) => e.status === 'done').slice(-9).reverse();
+  const byRepo = {}; WK.forEach((e) => { byRepo[e.repo] = (byRepo[e.repo] || 0) + 1; });
+  const repoRows = Object.entries(byRepo).sort((a, b) => b[1] - a[1]).slice(0, 8), rmx = repoRows.length ? repoRows[0][1] : 1;
+  return '<div class="hello"><span>' + (CONFIG.owner ? esc(CONFIG.owner) + ' · ' : '') + esc(fmtDay(TODAY)) + '</span><span>' + (STREAK > 1 ? STREAK + '-day logging streak' : '') + '</span></div>' +
+    '<div class="grid3"><div>' +
+    (nu ? '<section class="next glass s-' + nu.latest.status + '"><div class="lbl">Next up</div><div class="big">' + esc(bare(nu.latest.title)) + '</div>' +
+      '<div class="nx">' + (f(nu.latest, 'next') ? '→ ' + md(clip(f(nu.latest, 'next'), 200)) : md(headline(nu.latest))) + '</div>' +
+      '<div class="meta"><span class="chip">' + esc(nu.repo) + '</span>' + stat(nu.latest.status) + '<span class="faint">' + ageLabel(nu.age) + ' old</span><span style="flex:1"></span>' +
+      '<button class="btn primary" data-act="goentry" data-id="' + nu.latest.id + '">Open entry</button></div></section>'
+      : '<section class="next glass"><div class="lbl">Next up</div><div class="big">Nothing open. Log something, or enjoy it.</div></section>') +
+    '<section class="card glass"><h2>Open threads <span class="n">' + ACTIVE.length + ' active</span></h2>' +
+    (first.length ? first.map(threadRow).join('') : '<p class="empty">No open threads.</p>') +
+    (ACTIVE.length > 7 ? '<div class="more"><span>' + (ACTIVE.length - 7) + ' more</span><button class="link" data-act="allopen">Show all</button></div>' : '') + '</section></div>' +
+    '<div><section class="card glass"><h2>Today</h2><div class="trio"><div><div class="big-num">' + n('done') + '</div><span>done</span></div><div><div class="big-num">' + n('blocked') + '</div><span>blocked</span></div><div><div class="big-num">' + n('approval') + '</div><span>need you</span></div></div>' +
+    '<div class="bars" role="img" aria-label="Entries per day, last 14 days">' + cnt.map((c) => '<i title="' + c.d + ': ' + c.all + ' entries, ' + c.done + ' done"><b class="o" style="height:' + Math.round(((c.all - c.done) / mx) * 54) + 'px"></b><b style="height:' + Math.round((c.done / mx) * 54) + 'px"></b></i>').join('') + '</div>' +
+    '<div class="barlab">' + cnt.map((c) => '<span>' + wd(c.d)[0] + '</span>').join('') + '</div></section>' +
+    '<section class="card glass"><h2>This week by repo <span class="n">' + CUR.n + ' entries</span></h2>' +
+    (repoRows.map(([r, c]) => '<div class="rb"><span>' + esc(r) + '</span><i><b style="width:' + Math.round((c / rmx) * 100) + '%"></b></i><span>' + c + '</span></div>').join('') || '<p class="empty">Nothing this week.</p>') + '</section>' +
+    (CLEANUP.length ? '<section class="card glass"><details class="fold"><summary>Cleanup · ' + CLEANUP.length + ' stale or probably settled</summary>' +
+      '<p class="muted" style="margin-bottom:8px">Open for 14+ days, or a later done entry covers them. Closing keeps your open list honest.</p>' +
+      CLEANUP.slice(0, 6).map((t) => '<div class="kc">' + esc(clip(t.latest.title, 80)) + '<small>' + esc(t.repo) + ' · ' + ageLabel(t.age) + ' · ' + t.cls + '</small></div>').join('') +
+      (CLEANUP.length > 6 ? '<p class="faint" style="margin:6px 0">+' + (CLEANUP.length - 6) + ' more</p>' : '') +
+      '<p style="margin-top:10px"><button class="btn" data-act="copysweep">Copy close-all commands</button></p></details></section>' : '') + '</div>' +
+    '<div><section class="card glass"><h2>Recently done <span class="n">latest ' + recent.length + '</span></h2>' +
+    (recent.map((e) => '<div class="rd"><span class="t">' + (e.date === TODAY ? '' : e.date.slice(5) + ' ') + esc(e.time || '') + '</span><button class="link plain" data-act="goentry" data-id="' + e.id + '">' + esc(bare(e.title)) + '</button><span class="hl">' + esc(e.repo) + (headline(e) && headline(e) !== e.title ? ' · ' + esc(clip(headline(e), 90)) : '') + '</span></div>').join('') || '<p class="empty">Nothing done yet.</p>') + '</section></div></div>';
+}
+
+/* ───────── LOG ───────── */
+const matchEntry = (e) => {
+  if (state.status.size && !state.status.has(e.status)) return false;
+  if (state.repo && e.repo !== state.repo) return false;
+  if (state.agent && e.agent !== state.agent) return false;
+  if (state.q) { const hay = (e.title + ' ' + e.repo + ' ' + (e.fields || []).map((p) => p[1]).join(' ') + ' ' + (e.text || '')).toLowerCase(); if (!state.q.toLowerCase().split(/\s+/).every((w) => hay.includes(w))) return false; }
+  return true;
+};
+function logBar() {
+  return '<div class="bar"><span class="faint">Show</span>' + [['done', 'Done'], ['progress', 'In progress'], ['approval', 'Needs you'], ['blocked', 'Blocked'], ['dispatched', 'Dispatched']].map(([k, l]) => '<button class="pill" data-act="status" data-k="' + k + '" aria-pressed="' + state.status.has(k) + '">' + l + '</button>').join('') +
+    '<select id="repoSel" aria-label="Repo"><option value="">All repos</option>' + REPOS.map((r) => '<option' + (state.repo === r ? ' selected' : '') + '>' + esc(r) + '</option>').join('') + '</select>' +
+    (AGENTS.length > 1 ? '<select id="agentSel" aria-label="Agent"><option value="">All agents</option>' + AGENTS.map((r) => '<option' + (state.agent === r ? ' selected' : '') + '>' + esc(r) + '</option>').join('') + '</select>' : '') +
+    '<span style="flex:1"></span><button class="pill" data-act="sort" aria-pressed="false">' + (state.newest ? 'Newest first' : 'Oldest first') + '</button>' +
+    '<button class="pill" data-act="expandall" aria-pressed="false">Expand all</button></div>';
+}
+function viewLog() {
+  if (state.q) {
+    const res = ALL.filter(matchEntry).sort((a, b) => b.sk.localeCompare(a.sk));
+    return logBar() + '<section class="card glass"><h2>Search <span class="n">' + res.length + ' results for "' + esc(state.q) + '" · <button class="link" data-act="clearq">clear</button></span></h2>' +
+      (res.slice(0, 120).map((e) => entryHtml(e, true)).join('') || '<p class="empty">No matches.</p>') + (res.length > 120 ? '<p class="faint">Showing 120 of ' + res.length + '. Narrow the search.</p>' : '') + '</section>';
+  }
+  const d = byDate[state.day] || DAYS[0];
+  if (!d) return '<section class="card glass"><p class="empty">No logs yet. Run <code>dlog "Title" --what "…"</code>. <button class="link" data-act="tab" data-k="setup">Setup guide</button></p></section>';
+  let es = ALL.filter((e) => e.date === d.date && matchEntry(e)); if (state.newest) es = es.slice().reverse();
+  const eod = (d.sections || []).find((s) => /EOD|Summary/i.test(s.title));
+  let concl = '', rest = '';
+  if (eod) { const m = eod.text.match(/###\s*💡\s*Conclusion\s*\n([\s\S]*?)(?=\n###\s|$)/); concl = m ? m[1].trim() : ''; rest = m ? eod.text.replace(m[0], '').trim() : eod.text; }
+  let lastM = '';
+  const rail = DAYS.map((x) => {
+    const m = MONL[+x.date.slice(5, 7) - 1] + ' ' + x.date.slice(0, 4), h = m !== lastM ? '<div class="mo">' + m + '</div>' : ''; lastM = m;
+    const hasB = x.entries.some((e) => e.status === 'blocked');
+    return h + '<button data-act="day" data-d="' + x.date + '"' + (x.date === d.date ? ' aria-current="true"' : '') + '><span>' + (+x.date.slice(8)) + ' ' + wd(x.date) + '</span><span class="c">' + (hasB ? '● ' : '') + x.entries.length + '</span></button>';
+  }).join('');
+  const sc = d.entries.reduce((a, e) => { a[e.status] = (a[e.status] || 0) + 1; return a; }, {});
+  const rc = {}, ac = {}, hc = Array(24).fill(0); d.entries.forEach((e) => { const r = ALL.find((x) => x.date === d.date && x.title === one(e.title)); const rr = r ? r.repo : 'general'; rc[rr] = (rc[rr] || 0) + 1; if (e.agent) ac[e.agent] = (ac[e.agent] || 0) + 1; if (e.time) hc[+e.time.split(':')[0]]++; });
+  const rrows = Object.entries(rc).sort((a, b) => b[1] - a[1]), rmx2 = rrows.length ? rrows[0][1] : 1, peak = hc.indexOf(Math.max(...hc));
+  const times = d.entries.map((e) => e.time).filter(Boolean).sort();
+  const summary = concl ? '<h2>Day summary</h2><p>' + md(concl) + '</p>' + (rest ? '<details class="fold" style="margin-top:8px"><summary>Full summary</summary>' + mdBlock(rest) + '</details>' : '') : '';
+  const aside = '<aside class="dsum wide-only">' + (concl ? '<section class="concl glass">' + summary + '</section>' : '') +
+    '<section class="card glass"><h2>This day</h2><div class="trio"><div><div class="big-num">' + (sc.done || 0) + '</div><span>done</span></div><div><div class="big-num">' + ((sc.progress || 0) + (sc.dispatched || 0)) + '</div><span>open</span></div><div><div class="big-num">' + (sc.blocked || 0) + '</div><span>blocked</span></div></div>' +
+    '<p class="muted">' + (times.length ? times[0] + '–' + times[times.length - 1] + ' · peak ' + String(peak).padStart(2, '0') + ':00' : 'no timestamps') + (Object.keys(ac).length ? ' · ' + Object.entries(ac).map(([k, v]) => esc(k) + ' ' + v).join(', ') : '') + '</p></section>' +
+    '<section class="card glass"><h2>By repo</h2>' + rrows.map(([r, c]) => '<div class="rb"><span>' + esc(r) + '</span><i><b style="width:' + Math.round((c / rmx2) * 100) + '%"></b></i><span>' + c + '</span></div>').join('') + '</section></aside>';
+  return '<div class="cols"><nav class="rail glass" aria-label="Days">' + rail + '</nav><div>' + logBar() +
+    '<div class="dayh"><h2>' + esc(fmtDay(d.date)) + ' <span class="n">' + d.date.slice(0, 4) + '</span></h2><span class="muted">' + d.entries.length + ' entries' + (sc.done ? ' · ' + sc.done + ' done' : '') + (sc.blocked ? ' · ' + sc.blocked + ' blocked' : '') + '</span></div>' +
+    (concl ? '<section class="concl glass narrow-only">' + summary + '</section>' : '') +
+    '<section class="card glass">' + (es.map((e) => entryHtml(e)).join('') || '<p class="empty">No entries match the filters.</p>') + '</section></div>' + aside + '</div>';
+}
+
+/* ───────── GROWTH ───────── */
+function viewGrowth() {
+  const openN = ACTIVE.length, wide = window.innerWidth >= 1400;
+  const verdictText = CUR.n ? `This week: ${CUR.shipped} shipped${PREV.n ? ' (' + (CUR.shipped >= PREV.shipped ? 'up from ' : 'down from ') + PREV.shipped + ')' : ''}, ${openN} open thread${openN === 1 ? '' : 's'}, ${CUR.blocked} blocked entr${CUR.blocked === 1 ? 'y' : 'ies'}.` : 'No entries in the last 7 days.';
+  const first = SUG.find((s) => s.sev > 0) || SUG[0];
+  const pats = Object.keys(TAX).map((k) => [k, CUR[k], PREV[k]]).sort((a, b) => b[1] - a[1]);
+  const mq = MIRROR_QS[dObj(TODAY).getDate() % MIRROR_QS.length];
+  const snaps = GROWTH.slice(-8).reverse();
+  const more = '<h2>What your work is made of <span class="n">share of this week\'s entries</span></h2>' +
+    pats.slice(0, 6).map(([k, v, p]) => '<div class="pat"><span>' + TAX_LABEL[k] + '</span><i><b style="width:' + Math.round((v / Math.max(1, CUR.n)) * 100) + '%"></b></i><span class="muted">' + v + ' · ' + Math.round((v / Math.max(1, CUR.n)) * 100) + '%' + (PREV.n ? ' (was ' + p + ')' : '') + '</span></div>').join('') +
+    '<h2 style="margin-top:18px">Reflection</h2><p style="font-size:16px">' + esc(mq) + '</p>' +
+    (snaps.length ? '<h2 style="margin-top:18px">Weekly snapshots</h2><table class="tbl"><tr><th>Week ending</th><th>Entries</th><th>Blocked</th><th>Waiting</th><th>After midnight</th></tr>' + snaps.map((s) => '<tr><td>' + esc(s.week_end) + '</td><td>' + s.entries + '</td><td>' + s.blocked + '</td><td>' + s.waiting + '</td><td>' + s.lateNight + '</td></tr>').join('') + '</table>' : '') +
+    (PROFILE_MD ? '<h2 style="margin-top:18px">profile.md</h2>' + mdBlock(PROFILE_MD) : '');
+  return '<section class="verdict glass"><div class="big">' + esc(verdictText) + '</div><div class="coach">' + esc(COACH.name) + ': ' + esc(COACH.open) + '</div></section>' +
+    '<div class="grid3"><div><section class="card glass"><h2>What to look at <span class="n">top ' + SUG.length + ', each with evidence</span></h2>' +
+    (SUG.length ? SUG.map((s, i) => '<div class="sug"><div class="n">' + (i + 1) + '</div><div><div class="h">' + esc(s.h) + '</div><div class="a">' + esc(s.a) + '</div></div>' +
+      '<details' + (wide && i === 0 ? ' open' : '') + '><summary>Evidence · ' + s.ev.length + ' entries</summary><ul>' + s.ev.map((e) => '<li><button class="link" data-act="goentry" data-id="' + e.id + '">' + esc(e.date.slice(5) + ' ' + (e.time || '')) + ' · ' + esc(clip(e.title, 90)) + '</button></li>').join('') + '</ul></details></div>').join('') : '<p class="empty">Clean week. Nothing stands out.</p>') +
+    '<p class="muted" style="margin-top:8px"><i>' + esc(COACH.close) + '</i></p></section></div>' +
+    '<aside>' + (first ? '<section class="one glass"><b>This week\'s one change</b><span style="font-size:18px;font-weight:650">' + esc(first.a) + '</span></section>' : '') +
+    '<section class="card glass"><h2>Numbers <span class="n">last 7 days</span></h2><div class="trio">' +
+    [['Shipped', CUR.shipped, delta(CUR.shipped, PREV.n ? PREV.shipped : null)], ['Open', openN, ''], ['Blocked', CUR.blocked, delta(CUR.blocked, PREV.n ? PREV.blocked : null)]].map(([l, v, dl]) => '<div><div class="big-num">' + v + '</div><span>' + l + '</span>' + (dl ? '<span>' + dl + '</span>' : '') + '</div>').join('') + '</div>' +
+    '<p class="muted">' + CUR.n + ' entries · ' + CUR.late + ' after midnight · ' + CUR.waiting + ' waiting on you</p></section></aside>' +
+    '<section class="card glass" style="min-width:0">' + (wide ? more : '<details class="fold"><summary>More: patterns, reflection, history</summary>' + more + '</details>') + '</section></div>';
+}
+
+/* ───────── EXPLORE ───────── */
+function viewExplore() {
+  const sub = '<div class="sub">' + [['activity', 'Activity'], ['kanban', 'Kanban'], ['graph', 'Topic graph']].map(([k, l]) => '<button class="pill" data-act="sub" data-k="' + k + '" aria-pressed="' + (state.sub === k) + '">' + l + '</button>').join('') + '</div>';
+  if (state.sub === 'kanban') {
+    const card = (id, title, small) => '<div class="kc"><button class="link plain" data-act="goentry" data-id="' + id + '">' + esc(clip(bare(title), 80)) + '</button><small>' + small + '</small></div>';
+    const cols = [['blocked', 'Blocked'], ['approval', 'Needs you'], ['progress', 'In progress'], ['dispatched', 'Dispatched']].map(([s, l]) => [s, l, ACTIVE.filter((t) => t.latest.status === s)]);
+    const dn = WK.filter((e) => e.status === 'done').slice().reverse();
+    return sub + '<div class="kan">' + cols.filter(([, , ts]) => ts.length).map(([s, l, ts]) => '<section class="kcol glass"><h3>' + dot(s) + l + ' <span class="faint">' + ts.length + '</span></h3>' +
+      ts.slice(0, 10).map((t) => card(t.latest.id, t.latest.title, esc(t.repo) + ' · ' + ageLabel(t.age))).join('') +
+      (ts.length > 10 ? '<p class="faint">+' + (ts.length - 10) + ' more</p>' : '') + '</section>').join('') +
+      (cols.every(([, , ts]) => !ts.length) ? '<section class="kcol glass"><h3>Nothing open</h3><p class="empty">No blocked, waiting or in-progress threads.</p></section>' : '') + '<section class="kcol glass"><h3>' + dot('done') + 'Done this week <span class="faint">' + dn.length + '</span></h3>' + (dn.slice(0, 10).map((e) => card(e.id, e.title, esc(e.repo) + ' · ' + e.date.slice(5))).join('') || '<p class="empty">Nothing yet</p>') + (dn.length > 10 ? '<p class="faint">+' + (dn.length - 10) + ' more</p>' : '') + '</section></div>';
+  }
+  if (state.sub === 'graph') return sub + '<section class="card glass"><h2>Topic graph <span class="n">topics from scripts/topics.json · node size = entries · line = often together</span></h2><div id="cy"></div><div id="cyInfo" class="muted" style="margin-top:10px"></div></section>';
+  const rows = DAYS.slice(0, 28).map((d) => {
+    const h = Array(24).fill(0); d.entries.forEach((e) => { if (e.time) h[+e.time.split(':')[0]]++; });
+    return '<div class="hr"><span class="ax">' + esc(fmtDay(d.date)) + '</span>' + h.map((c, i) => '<i class="' + (c ? 'l' + (c > 4 ? 3 : c > 1 ? 2 : 1) : '') + (i < 4 ? ' late' : '') + '" title="' + d.date + ' ' + String(i).padStart(2, '0') + ':00 — ' + c + ' entries"></i>').join('') + '<span class="ax">' + d.entries.length + '</span></div>';
+  }).join('');
+  return sub + '<section class="card glass"><h2>Activity <span class="n">entries per hour, last 28 days · red = after midnight</span></h2><div class="hr" style="margin-bottom:4px"><span></span>' + Array.from({ length: 24 }, (_, i) => '<span class="ax" style="text-align:center">' + (i % 6 === 0 ? String(i).padStart(2, '0') : '') + '</span>').join('') + '<span></span></div><div class="heat">' + rows + '</div></section>';
+}
+function drawGraph() {
+  const box = $('#cy'); if (!box) return;
+  if (typeof cytoscape === 'undefined') { box.innerHTML = '<p class="empty" style="padding:20px">Cytoscape is not bundled in this build.</p>'; return; }
+  const tp = TOPICS.map(([id, g, re]) => { try { return [id, g, new RegExp(re, 'i')]; } catch (e) { return null; } }).filter(Boolean);
+  const hit = new Map(tp.map(([id]) => [id, []])), co = new Map();
+  for (const e of ALL) {
+    const hay = (e.title + ' ' + f(e, 'what') + ' ' + f(e, 'why')).toLowerCase(), m = tp.filter(([, , re]) => re.test(hay)).map(([id]) => id);
+    m.forEach((id) => hit.get(id).push(e));
+    for (let i = 0; i < m.length; i++) for (let j = i + 1; j < m.length; j++) { const k = [m[i], m[j]].sort().join('|'); co.set(k, (co.get(k) || 0) + 1); }
+  }
+  const cs = getComputedStyle(document.documentElement), acc = cs.getPropertyValue('--accent').trim(), line = cs.getPropertyValue('--faint').trim(), fg = cs.getPropertyValue('--fg').trim();
+  const maxN = Math.max(1, ...tp.map(([id]) => hit.get(id).length)), maxE = Math.max(1, ...co.values());
+  const nodes = tp.filter(([id]) => hit.get(id).length).map(([id]) => ({ data: { id, label: id, n: hit.get(id).length, size: Math.round(14 + 28 * Math.sqrt(hit.get(id).length / maxN)) } }));
+  const edges = [...co].filter(([, n]) => n >= Math.max(3, 0.15 * maxE)).map(([k, n]) => { const [s, t] = k.split('|'); return { data: { id: k, source: s, target: t, w: +(1 + 4 * n / maxE).toFixed(1) } }; });
+  const cy = cytoscape({ container: box, elements: [...nodes, ...edges], layout: { name: 'circle', animate: false, padding: 50, sort: (a, b) => b.data('n') - a.data('n') },
+    style: [{ selector: 'node', style: { 'background-color': acc, label: 'data(label)', color: fg, 'font-size': 12, 'text-valign': 'bottom', 'text-margin-y': 4, 'text-background-color': cs.getPropertyValue('--glass-2').trim() || '#fff', 'text-background-opacity': 0.8, 'text-background-padding': 2, width: 'data(size)', height: 'data(size)' } },
+      { selector: 'edge', style: { width: 'data(w)', 'line-color': line, opacity: 0.35, 'curve-style': 'bezier' } }, { selector: '.dim', style: { opacity: 0.12 } }] });
+  cy.on('tap', 'node', (ev) => {
+    const id = ev.target.id(); cy.elements().addClass('dim'); ev.target.closedNeighborhood().removeClass('dim');
+    $('#cyInfo').innerHTML = '<b>' + esc(id) + '</b> · ' + hit.get(id).length + ' entries. Latest: ' + hit.get(id).slice(-4).reverse().map((e) => '<button class="link" data-act="goentry" data-id="' + e.id + '">' + esc(clip(e.title, 60)) + '</button>').join(' · ');
+  });
+  cy.on('tap', (ev) => { if (ev.target === cy) { cy.elements().removeClass('dim'); $('#cyInfo').textContent = ''; } });
+}
+
+/* ───────── setup ───────── */
+function viewSetup() {
+  const S = SETUP, c = S.cfg || {};
+  const CMD = {
+    init: 'sh scripts/dlog init',
+    install: 'sh scripts/dlog init --install',
+    demo: 'sh scripts/dlog init --demo --force',
+    log: 'sh scripts/dlog "Fix login redirect" --status done --what "guard added" --why "callers unified" --next "watch errors" --agent me --rebuild',
+    digest: 'sh scripts/dlog digest',
+    weekly: 'sh scripts/dlog weekly',
+    where: 'sh scripts/dlog where',
+    rebuild: 'python3 scripts/build_dashboard.py',
+    git: 'node scripts/dlog.mjs import git /path/to/repo --since "6 months ago"',
+  };
+  const row = (ok, title, detail, cmd, cmdLabel) => '<div class="row" style="margin:12px 0"><b>' +
+    '<span class="' + (ok ? 'ok' : 'faint') + '" aria-hidden="true">' + (ok ? '✓' : '○') + '</span> ' + esc(title) + '</b><div>' +
+    '<p class="faint" style="margin:4px 0 8px">' + detail + '</p>' +
+    (cmd ? '<button class="btn" data-act="copytxt" data-txt="' + esc(cmd) + '">' + esc(cmdLabel || 'Copy command') + '</button> <code>' + esc(cmd) + '</code>' : '') +
+    '</div></div>';
+  const steps =
+    row(S.hasConfig, '1. Config', S.hasConfig
+      ? 'owner ' + esc(c.owner || '—') + ' · coach ' + esc(c.coach || '—') + ' · domain ' + esc(c.domain || '—') + ' · ' + esc(c.timezone || '—') + '. Re-running init keeps other keys.'
+      : 'No dobby.config.json yet. Name, coach, domain and timezone are set here.', CMD.init, 'Copy init') +
+    row(S.entries > 0, '2. First entry', S.entries > 0
+      ? S.entries + ' entries across ' + S.days + ' day(s).'
+      : 'Nothing logged yet. One entry shows up on Today, Log and Growth. Want sample data? <code>' + esc(CMD.demo) + '</code>', CMD.log, 'Copy example') +
+    row(S.skill, '3. Claude Code skill', S.skill
+      ? 'Installed in ~/.claude/skills/dobby-log.'
+      : 'Not found in ~/.claude/skills. Install it and the reminder hook in one step.', CMD.install, 'Copy install') +
+    row(S.hook, '4. Reminder hook', S.hook
+      ? 'Registered in ~/.claude/settings.json (quiet nudge, silent 10 min after an entry).'
+      : 'Not registered. Installs with the step above, merges into settings.json, keeps a .dobby-bak backup.', CMD.install, 'Copy install') +
+    '<div class="row" style="margin:12px 0"><b><span class="faint" aria-hidden="true">○</span> 5. Other agents</b><div>' +
+    '<p class="faint" style="margin:4px 0 8px">Not detectable from here. Paste the logging snippet into AGENTS.md, CLAUDE.md or your system prompt. See docs/LOGGING.md.</p></div></div>';
+  const cmds = [['Morning: what is open', CMD.digest], ['Friday: growth rollup', CMD.weekly], ['Lost track after switching repos', CMD.where], ['Rebuild this dashboard', CMD.rebuild], ['Seed from git history', CMD.git]]
+    .map(([l, x]) => '<div class="rd"><span class="t">' + esc(l) + '</span><span class="hl"><code>' + esc(x) + '</code></span><button class="btn" data-act="copytxt" data-txt="' + esc(x) + '">Copy</button></div>').join('');
+  return '<div class="cols"><section class="card glass"><h2>Setup</h2>' +
+    '<p class="faint">Folder: <code>' + esc(S.root || '') + '</code>. Run commands from this folder.</p>' +
+    steps + '</section><aside class="card glass"><h2>Commands</h2>' + cmds +
+    '<p class="faint" style="margin-top:12px">Privacy: everything stays in logs/ as plain markdown. No network, no LLM.</p></aside></div>';
+}
+
+/* ───────── render + events ───────── */
+function render() {
+  $('#tabs').innerHTML = TABS.map(([k, l]) => '<button class="tab" role="tab" data-act="tab" data-k="' + k + '" aria-selected="' + (state.tab === k) + '">' + l + '</button>').join('');
+  $('#view').innerHTML = state.tab === 'log' ? viewLog() : state.tab === 'growth' ? viewGrowth() : state.tab === 'explore' ? viewExplore() : state.tab === 'setup' ? viewSetup() : viewToday();
+  setHash();
+  if (state.tab === 'explore' && state.sub === 'graph') drawGraph();
+  if (state.focus != null) { const el = document.getElementById('e' + state.focus); if (el) el.scrollIntoView({ block: 'center' }); state.focus = null; }
+}
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 2400); };
+const copy = (txt) => {
+  const done = () => toast('Copied. Paste in a terminal, from the dobby-log folder.');
+  const fb = () => { const a = document.createElement('textarea'); a.value = txt; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Copy failed'); } a.remove(); };
+  try { navigator.clipboard.writeText(txt).then(done, fb); } catch (e) { fb(); }
+};
+
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('[data-act]'); if (!t) return;
+  const a = t.dataset.act, id = +t.dataset.id;
+  if (a === 'tab') go(t.dataset.k);
+  else if (a === 'toggle') { state.open.has(id) ? state.open.delete(id) : state.open.add(id); const y = window.scrollY; render(); window.scrollTo({ top: y }); }
+  else if (a === 'goentry') { const e = ALL[id]; state.q = ''; $('#q').value = ''; state.status.clear(); state.repo = ''; state.agent = ''; state.open.add(id); go('log', { day: e.date, focus: id }); }
+  else if (a === 'day') { state.day = t.dataset.d; render(); window.scrollTo({ top: 0 }); }
+  else if (a === 'status') { const k = t.dataset.k; state.status.has(k) ? state.status.delete(k) : state.status.add(k); render(); }
+  else if (a === 'sort') { state.newest = !state.newest; render(); }
+  else if (a === 'expandall') { const ids = (state.q ? ALL.filter(matchEntry) : ALL.filter((e) => e.date === state.day && matchEntry(e))).map((e) => e.id); const all = ids.every((i) => state.open.has(i)); ids.forEach((i) => (all ? state.open.delete(i) : state.open.add(i))); render(); }
+  else if (a === 'sub') { state.sub = t.dataset.k; render(); }
+  else if (a === 'clearq') { state.q = ''; $('#q').value = ''; render(); }
+  else if (a === 'allopen') go('explore', { sub: 'kanban' });
+  else if (a === 'copysweep') copy(sweepCmd());
+  else if (a === 'copytxt') copy(t.dataset.txt);
+});
+document.addEventListener('change', (ev) => { if (ev.target.id === 'repoSel') { state.repo = ev.target.value; render(); } if (ev.target.id === 'agentSel') { state.agent = ev.target.value; render(); } });
+let qTimer; $('#q').addEventListener('input', (ev) => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = ev.target.value.trim(); if (state.q) state.tab = 'log'; render(); }, 140); });
+document.addEventListener('keydown', (ev) => {
+  const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+  if ((ev.key === '/' && !typing) || ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k')) { ev.preventDefault(); $('#q').focus(); }
+  else if (ev.key === 'Escape' && document.activeElement === $('#q')) { $('#q').value = ''; state.q = ''; $('#q').blur(); render(); }
+});
+window.addEventListener('hashchange', () => { parseHash(); render(); });
+let wasWide = innerWidth >= 1400, wasMid = innerWidth >= 1300;
+window.addEventListener('resize', () => { const w = innerWidth >= 1400, m = innerWidth >= 1300; if (w !== wasWide || m !== wasMid) { wasWide = w; wasMid = m; render(); } });
+
+$('#meta').textContent = DAYS.length + ' days · ' + ALL.length + ' entries';
+$('#legend').textContent = 'Built from logs/YYYY-MM-DD.md. Rebuild: python3 scripts/build_dashboard.py. Press / to search.';
+if (!location.hash && !DAYS.length) state.tab = 'setup'; // fresh install: land on the guide
+parseHash(); render();
+</script>

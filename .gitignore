@@ -1,0 +1,9 @@
+# your diary is private — never commit it
+/logs/
+/dashboard/
+/profile.md
+/dobby.config.json
+.DS_Store
+__pycache__/
+node_modules/
+.env
