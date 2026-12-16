@@ -9,9 +9,8 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync, appendFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ROOT, LOGS } from "./lib.mjs";
 
-const ROOT = process.env.DOBBY_HOME || join(dirname(fileURLToPath(import.meta.url)), "..");
-const LOGS = join(ROOT, "logs");
 const PROFILE = join(ROOT, "profile.md");
 const GROWTH = join(LOGS, "growth.jsonl");
 const TOPICS_FILE = join(dirname(fileURLToPath(import.meta.url)), "topics.json");

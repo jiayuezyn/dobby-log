@@ -3,12 +3,8 @@
 //   node digest.mjs [--days N] [--all]
 // Cards: OPEN (next steps) · BLOCKS · LOOPS (repeated NEXT = carry-forward leak) · HABITS
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { TZ } from "./lib.mjs";
-import { fileURLToPath } from "node:url";
-
-const ROOT = process.env.DOBBY_HOME || join(dirname(fileURLToPath(import.meta.url)), "..");
-const LOGS = join(ROOT, "logs");
+import { join } from "node:path";
+import { ROOT, LOGS, TZ } from "./lib.mjs";
 
 const argv = process.argv.slice(2);
 const days = (() => { const i = argv.indexOf("--days"); return i >= 0 ? +argv[i + 1] : null; })();

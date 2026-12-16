@@ -33,4 +33,22 @@ $D weekly --no-save >/dev/null
 cp "$HERE"/examples/logs/*.md "$T/logs/" 2>/dev/null || true
 python3 -I "$T/scripts/build_dashboard.py" "$T/out.html" >/dev/null
 grep -q "Dobby Log" "$T/out.html" && grep -q "viewSetup" "$T/out.html" || { echo "FAIL: dashboard"; exit 1; }
+# the built HTML must not leak an absolute path to the dobby folder or the user's home
+! grep -qF "$T" "$T/out.html" || { echo "FAIL: dashboard HTML leaks absolute dobby path"; exit 1; }
+! grep -qE '"?/Users/|/home/[a-z]' "$T/out.html" || { echo "FAIL: dashboard HTML leaks an absolute home path"; exit 1; }
+
+# a fresh init must print only paths inside its own folder
+T2=$(mktemp -d); trap 'rm -rf "$T" "$T2"' EXIT
+mkdir -p "$T2/scripts" "$T2/logs"; cp "$HERE"/scripts/* "$T2/scripts/"
+out=$(DOBBY_HOME="$T2" DOBBY_TZ=UTC sh "$T2/scripts/dlog" init --owner T 2>&1)
+! printf '%s\n' "$out" | grep -qF "$HERE" || { echo "FAIL: init printed a path outside its folder"; exit 1; }
+
+# --demo with examples/logs missing must be a clear error, not a silent skip
+rm -rf "$T2"; T2=$(mktemp -d); trap 'rm -rf "$T" "$T2"' EXIT
+mkdir -p "$T2/scripts" "$T2/logs"; cp "$HERE"/scripts/* "$T2/scripts/"
+if DOBBY_HOME="$T2" DOBBY_TZ=UTC sh "$T2/scripts/dlog" init --demo >/dev/null 2>"$T2/err"; then
+  echo "FAIL: --demo with missing examples/logs should exit non-zero"; exit 1
+fi
+grep -q "examples/logs not found" "$T2/err" || { echo "FAIL: --demo error message unclear"; exit 1; }
+
 echo "smoke ok"

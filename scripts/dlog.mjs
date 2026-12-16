@@ -147,7 +147,7 @@ if (cmd === "init") {
 
   if (flags.demo) {
     const src = join(ROOT, "examples", "logs");
-    if (!existsSync(src)) warn.push("--demo: examples/logs not found, skipped");
+    if (!existsSync(src)) die("--demo: examples/logs not found in this dobby-log copy — the demo data ships with the repo; run init from a full checkout or clone");
     else {
       const have = existsSync(LOGS) ? readdirSync(LOGS).filter((f) => /^\d{4}-\d{2}-\d{2}\.md$/.test(f) && /^### /m.test(readFileSync(join(LOGS, f), "utf8"))) : [];
       if (have.length && !flags.force) warn.push(`--demo skipped: logs/ already has entries in ${have.length} day file(s) (add --force to mix demo data in)`);

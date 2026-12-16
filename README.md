@@ -2,6 +2,9 @@
 
 A work diary that your coding agent writes for you, a dashboard built from it, and weekly growth suggestions drawn from your own history. Local-first, zero dependencies, no LLM in the core path.
 
+![demo](docs/demo.gif)
+<!-- re-record with: vhs docs/demo.tape -->
+
 ```
 you / your agent --dlog--> logs/YYYY-MM-DD.md --build_dashboard.py--> dashboard/dobby-viewer.html
                                           \--dlog digest | weekly--> open threads, loops, habits, growth profile

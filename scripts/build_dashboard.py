@@ -170,7 +170,7 @@ def main():
     except Exception:
         hook_on = False
     setup = {
-        "root": str(ROOT),
+        "root": ".",  # the built viewer is portable — never bake an absolute path into the HTML
         "hasConfig": cfg_file.exists(),
         "cfg": cfg,
         "days": len(days),
