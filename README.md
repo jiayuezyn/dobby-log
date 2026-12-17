@@ -1,4 +1,5 @@
 # dobby-log
+![dashboard](docs/screenshots/dashboard.png)
 
 A work diary that your coding agent writes for you, a dashboard built from it, and weekly growth suggestions drawn from your own history. Local-first, zero dependencies, no LLM in the core path.
 
