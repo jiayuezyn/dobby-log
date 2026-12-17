@@ -40,7 +40,7 @@ After REAL work (files, code, decision, blocker) — not chat — log ONE terse 
 Lost track after switching repos? run: sh /path/to/dobby-log/scripts/dlog where
 ```
 - **Claude Code**: `dlog init --install`, or by hand copy `skills/dobby-log/` to `~/.claude/skills/`, and register `hooks/dobby-log-reminder.sh` as a `UserPromptSubmit` hook (quiet nudge, silent 10 min after an entry).
-- **MCP clients**: add `{"command":"node","args":["/path/to/dobby-log/scripts/dlog-mcp.mjs"]}`; tools `dobby_log`, `dobby_eod`.
+- **MCP clients**: add `{"command":"node","args":["/path/to/dobby-log/scripts/dlog-mcp.mjs"]}`; tools `dobby_log`, `dobby_eod`. **The MCP server ships in v1** — same stdlib-only core, no extra install.
 - Full command reference and harness cookbook: [docs/LOGGING.md](docs/LOGGING.md).
 
 ## Config (`dobby.config.json`, see `dobby.config.example.json`)
