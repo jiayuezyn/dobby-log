@@ -18,9 +18,9 @@ So I made the agent keep the diary. I've used it every working day since August 
 ## What you get
 
 - **One-line logging.** One shell command per checkpoint: what, why, next. Costs your agent almost nothing.
-- **A dashboard** you open in the browser. Today's open items, the full log with search, a growth tab, and a map of what you worked on.
+- **A dashboard** you open in the browser. Today's open items, the full log with search, a growth coach, and a career tab that turns done work with proof into resume bullets.
 - **A morning check** (`dlog digest`): what's still open, what's blocked, what keeps looping.
-- **A Friday review** (`dlog weekly`): patterns compared to last week, with a coach style you pick, from strict drill sergeant to gentle gardener.
+- **A Friday review** (`dlog weekly`): one strength, one stretch and one experiment, measured against last week, with a coach style you pick, from a warm mentor to a strict drill sergeant.
 - **Works with any agent** that can run a shell command (Claude Code, Codex, Cursor, Aider, pi) or talk MCP.
 - **Private by default.** Plain markdown files. No network calls, no tracking, no accounts.
 

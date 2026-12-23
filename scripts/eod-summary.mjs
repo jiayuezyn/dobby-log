@@ -11,6 +11,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { ROOT, LOGS, TZ } from "./lib.mjs";
 
 // ── args ──
@@ -69,30 +70,34 @@ const line = (e, withWhat = true) =>
   `- ${e.repo}: ${e.title}${withWhat && e.what ? " — " + e.what.slice(0, 140) : ""}` +
   (e.next ? ` [next: ${e.next.slice(0, 120)}]` : "");
 
-// ── conclusion: exactly 5 sentences (dlog warns otherwise) ──
-let c1, c3, c4, c5;
+// ── conclusion: exactly 5 sentences, one job each (theme · impact · how · risk · tomorrow) ──
+let TOPICS = [];
+try { TOPICS = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "topics.json"), "utf8")).map(([id, , re]) => [id, new RegExp(re, "i")]); } catch { /* none */ }
+const topicCount = {};
+for (const e of entries) for (const [id, re] of TOPICS) if (re.test(e.title + " " + e.what)) topicCount[id] = (topicCount[id] || 0) + 1;
+const themes = Object.entries(topicCount).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([t]) => t);
+const proof = done.filter((e) => /(verified|tested|green|pass|smoke|curl|browser|on prod|\d+\/\d+)/i.test(e.what)).length;
+const stripId = (t) => String(t).replace(/^[^:—]{2,32}:\s*/, "").replace(/\s*\(#?\d[^)]*\)/g, "").replace(/[.!?]+(\s|$)/g, ";$1").replace(/;\s*$/, "").slice(0, 90);
+let c1, c2, c3, c4, c5;
 if (!entries.length) {
-  c1 = `No dobby entries were logged on ${date}, so the day closed with an empty ledger.`;
-  c3 = "Nothing was marked done because nothing was recorded.";
-  c4 = "No open threads, blocks or waiting-approvals exist for this date.";
-  c5 = "If work happened but went unlogged, add it now with dlog so the diary stays complete.";
+  c1 = `No work was logged on ${date}.`;
+  c2 = "No outcome to report.";
+  c3 = "Either a rest day or unlogged work.";
+  c4 = "No open threads or blockers exist for this date.";
+  c5 = "If work happened, add it now with dlog so the record stays honest.";
 } else {
-  c1 = `${entries.length} entr${entries.length === 1 ? "y" : "ies"} logged across ${byRepo.size} repo${byRepo.size === 1 ? "" : "s"}, first at ${entries[0].time} and last at ${entries[entries.length - 1].time} ${TZ}.`;
-  c3 = done.length
-    ? `${done.length} of ${entries.length} entries finished; headline: ${done[done.length - 1].title.slice(0, 100)}.`
-    : "Zero entries reached done status; all work remains open.";
-  c4 = open.length
-    ? `${open.length} open thread${open.length === 1 ? "" : "s"} (${blocked.length} blocked/waiting-approval) carry into the next day; latest: ${open[open.length - 1].title.slice(0, 90)}.`
-    : "No open threads remain — every logged item closed out the same day.";
-  c5 = "Resume tomorrow with `dlog where` and the Carry Forward list above.";
+  const big = done.find((e) => /(prod|deploy|merged|release|client|users?|deadline)/i.test(e.what)) || done[done.length - 1];
+  c1 = `Day centred on ${themes.length ? themes.join(" and ") : (topRepos[0]?.[0] || "mixed work")}, mostly in ${topRepos.slice(0, 2).map(([r]) => r).join(" and ")}.`;
+  c2 = big ? `Most important outcome: ${stripId(big.title)} (${big.repo}).` : "Nothing reached done; all work is still open.";
+  c3 = `${byRepo.size > 4 ? "Scattered" : "Focused"} across ${byRepo.size} repo${byRepo.size === 1 ? "" : "s"}, ${done.length ? Math.round((proof / done.length) * 100) : 0}% of done work logged with proof.`;
+  c4 = blocked.length ? `Biggest risk: ${stripId(blocked[blocked.length - 1].title)} is still blocked or waiting on a decision.`
+    : open.length ? `Main open thread: ${stripId(open[open.length - 1].title)}.` : "No material risk; every logged thread closed.";
+  const first = blocked[blocked.length - 1] || open[open.length - 1];
+  c5 = first ? `Tomorrow, start with: ${stripId(first.next || first.title)}.` : "Tomorrow, pick the next item from the to-do list before opening anything new.";
 }
-const c2 = entries.length
-  ? `Activity concentrated in ${repoLine || "one repo"}.`
-  : "No repos were touched.";
-
 const body = [
   "### 💡 Conclusion",
-  [c1, c2, c3, c4, c5].join(" "),
+  [c1, c2, c3, c4, c5].map((x) => x.replace(/\s+/g, " ")).join(" "),
   "",
   "### ✅ Done",
   done.length ? done.map((e) => line(e)).join("\n") : "- (none)",

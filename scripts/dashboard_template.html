@@ -2,7 +2,7 @@
 <title>Dobby Log</title>
 <script>/*__CYTOSCAPE__*/</script>
 <style>
-/* Dobby Log v2 — four tabs (Today · Log · Growth · Explore), glass cards, readable type.
+/* Dobby Log v3 — tabs: Today · Log · Growth · Career · Setup (+ Learn when learning/ exists), glass cards, readable type.
    Rules: body 15px, nothing under 13px except timestamps, mono only for times/ids, one accent, status = dot + word. */
 :root{
   --base:#e9f0f3; --bg1:#b9e6e0; --bg2:#ecc9f2; --bg3:#c2d6fa;
@@ -92,6 +92,7 @@ h2 .n{font-weight:500;color:var(--faint)}
 .rb span:last-child{text-align:right;color:var(--muted)}
 .rd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:9px 0;border-top:1px solid var(--line)}
 .rd:first-of-type{border-top:0}
+.srow{padding:12px 0;border-top:1px solid var(--line)}.srow:first-of-type{border-top:0}.srow code{overflow-wrap:anywhere}
 .rd .hl{color:var(--muted);font-size:14px;grid-column:2}
 .trow{border-top:1px solid var(--line)}
 .trow:first-of-type{border-top:0}
@@ -192,7 +193,6 @@ select{background:var(--glass-2);border:1px solid var(--line);border-radius:999p
 .kc{padding:9px 0;border-top:1px solid var(--line);font-size:14px}
 .kc:first-of-type{border-top:0}
 .kc small{display:block;color:var(--faint);font-size:13px}
-#cy{height:calc(100vh - 300px);min-height:480px;border-radius:14px;background:var(--glass-2)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 18px;z-index:9}
 .toast[hidden]{display:none}
 .legend{margin:18px 4px 0;color:var(--faint);font-size:13px}
@@ -217,6 +217,61 @@ select{background:var(--glass-2);border:1px solid var(--line);border-radius:999p
   .hr{grid-template-columns:70px repeat(24,minmax(5px,1fr)) 0}
   .hr .ax:last-child{display:none}
 }
+/* LEARN */
+.wcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--glass-2)}
+.wcard h4{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 8px}
+.lchip{display:inline-block;font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);margin:3px 3px;color:var(--muted)}
+.lchip.done{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.lchip.next{background:var(--accent);color:var(--accent-fg);border-color:transparent;font-weight:600}
+.lchip.apply{border-style:dashed;color:var(--accent2)}
+.tipk{color:var(--accent2);font-weight:600;font-size:14px}
+.mat{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.mat:first-of-type{border-top:none}
+/* COACH / CAREER (v3) */
+.strip{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;width:100%;text-align:left;padding:12px 18px;margin:0 0 14px;cursor:pointer;border:1px solid var(--edge);border-left:5px solid var(--progress)}
+.strip:hover b{color:var(--accent)}
+.strip .lbl,.verdict .lbl,.cc .lbl{font-size:12.5px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.verdict .lbl{margin-bottom:6px}
+.lx{margin-top:10px;font-weight:600}
+.lx.hit{color:var(--done)} .lx.miss{color:var(--progress)}
+.coachrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 14px;align-items:stretch}
+.coachrow .card{margin:0}
+.cc .lbl{margin-bottom:8px}
+.cc .h{font-size:17px;font-weight:650;line-height:1.35;margin-bottom:6px}
+.cc p{margin:6px 0}
+.cc.good{border-top:4px solid var(--done)} .cc.stretch{border-top:4px solid var(--progress)} .cc.exp{border-top:4px solid var(--accent);background:var(--accent-soft)}
+.cc .q{font-style:italic;color:var(--muted)}
+.cc details>summary{cursor:pointer;color:var(--faint);font-size:14px;margin-top:6px}
+.cc ul{margin:6px 0 0;padding:0;list-style:none} .cc li{padding:3px 0;font-size:14px}
+.sb td.up,.pat .up,.up{color:var(--done)} .sb td.dn,.pat .dn,.dn{color:var(--blocked)}
+.sb td.up,.sb td.dn{font-size:13px;white-space:nowrap}
+.spark{display:inline-block;vertical-align:middle}
+.goals{margin:4px 0;padding-left:20px} .goals li{padding:2px 0}
+.gwrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px}
+#cy{height:560px;border-radius:14px;background:var(--glass-2)}
+.gi{max-height:560px;overflow:auto;padding:4px 2px}
+.gi .pill{margin:2px 2px 2px 0}
+.warn-t{color:var(--progress);font-weight:600} .good-t{color:var(--done);font-weight:600}
+.legend-g{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px;align-items:center}
+.legend-g i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.tw{display:grid;grid-template-columns:minmax(130px,200px) repeat(12,minmax(12px,1fr));gap:3px;align-items:center;font-size:13px}
+.tw i{display:block;height:18px;border-radius:4px;background:var(--accent-soft)}
+.tw i.on{background:var(--accent)}
+.twl{font-size:13px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.gd{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+.tg{font-size:12px;font-weight:700} .tg.up{color:var(--done)} .tg.dn{color:var(--progress)}
+.tw .ax{font-size:11px;color:var(--faint);white-space:nowrap;overflow:visible}
+.td{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line)}
+.td:first-of-type{border-top:0}
+.tt2{font-weight:600} .td.late .tt2{color:var(--blocked)}
+.tn2{grid-column:1/-1;color:var(--muted);font-size:13px}
+.warn{border-left:5px solid var(--blocked)}
+.win{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:4px}
+.win:first-of-type{border-top:0}
+.wh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:1100px){.coachrow{grid-template-columns:1fr}.gwrap{grid-template-columns:1fr}.gi{max-height:none}}
+@media (max-width:860px){.tw{grid-template-columns:96px repeat(12,minmax(6px,1fr))}.tw .ax{font-size:0}.wide-cell{display:none}#cy{height:420px}}
 </style>
 
 <div class="app">
@@ -232,11 +287,16 @@ select{background:var(--glass-2);border:1px solid var(--line);border-radius:999p
 
 <script>
 const CONFIG = /*__CONFIG__*/{};
-const SETUP = /*__SETUP__*/{};
 const DAYS = /*__DATA__*/[];
 const GROWTH = /*__GROWTH__*/[];
+const TODOS = /*__TODOS__*/[];
+const LEARN = /*__LEARNING__*/null;
+const CHORES = /*__CHORES__*/[];
 const PROFILE_MD = /*__PROFILE__*/'';
 const TOPICS = /*__TOPICS__*/[];
+const REPORT = /*__REPORT__*/null;
+const WINS = /*__WINS__*/[];
+const SETUP = /*__SETUP__*/{};
 
 /* ───────── helpers ───────── */
 const $ = (s, r = document) => r.querySelector(s);
@@ -273,6 +333,7 @@ const mdBlock = (s) => {
 const STATUS_LABEL = { done: 'Done', progress: 'In progress', dispatched: 'Dispatched', approval: 'Needs you', blocked: 'Blocked', note: 'Note', none: 'Note' };
 const OPEN = new Set(['progress', 'blocked', 'approval', 'dispatched']);
 const COACHES = {
+  mentor: { name: 'Your coach', open: 'I am on your side, so I will be straight with you: here is what grew, and the one thing to stretch next.', close: 'Small reps, every week. You are further along than you were last month.' },
   drill: { name: 'Sergeant Iron', open: 'Report. No excuses accepted, only results.', close: 'Now move.' },
   mirror: { name: 'The Mirror', open: 'I will not praise you. I will only show you.', close: 'What are you still doing here?' },
   strategist: { name: 'The Strategist', open: 'Every hour is capital. Here is the return.', close: 'Cut what does not compound.' },
@@ -280,16 +341,6 @@ const COACHES = {
   kinetic: { name: 'The Kinetic', open: 'Energy check. Here are your reps.', close: 'One more round. Go.' },
 };
 const COACH = COACHES[CONFIG.coach] || COACHES.drill;
-const MIRROR_QS = [
-  'What did you avoid this week that would have taken ten minutes?',
-  'Which open thread have you explained three times but not finished once?',
-  'Where did you choose comfortable work over important work?',
-  'What decision are you postponing that quietly costs you every day?',
-  'Who is blocked by your silence right now?',
-  'What would "done" mean for the thing you keep almost finishing?',
-  'Where did speed this week create debt for next week?',
-];
-
 /* ───────── data model ───────── */
 const byDate = Object.fromEntries(DAYS.map((d) => [d.date, d]));
 const ALL = [];
@@ -393,16 +444,21 @@ const SUG = suggestions();
 const delta = (a, b) => (b == null || a === b ? '' : (a > b ? '↑' : '↓') + Math.abs(a - b) + ' vs last week');
 
 /* ───────── state & router ───────── */
-const state = { tab: 'today', sub: 'activity', day: TODAY, q: '', status: new Set(), repo: '', agent: '', newest: true, focus: null, open: new Set() };
-const TABS = [['today', 'Today'], ['log', 'Log'], ['growth', 'Growth'], ['explore', 'Explore'], ['setup', 'Setup']];
+const state = { tab: 'today', allOpen: false, allTodo: false, allWins: false, skill: '', day: TODAY, q: '', status: new Set(), repo: '', agent: '', newest: true, focus: null, open: new Set() };
+const todoNow = () => ymd(new Date());
+const todoLate = (t) => t.status === 'pending' && ((t.due && t.due < todoNow()) || t.delays.length > 0);
+const TODO_OPEN = TODOS.filter((t) => t.status === 'pending');
+const LEARN_DUE = (() => { if (!LEARN || !LEARN.cards) return 0; const t = todoNow(); return LEARN.cards.filter((c) => c.nextDue && c.nextDue <= t).length; })();
+const TABS = [['today', 'Today' + (TODO_OPEN.length ? ' · ' + TODO_OPEN.length + (TODO_OPEN.some(todoLate) ? ' ⚠' : '') : '')], ['log', 'Log'], ['growth', 'Growth'], ['career', 'Career']].concat(LEARN && LEARN.state ? [['learning', 'Learn' + (LEARN_DUE ? ' · ' + LEARN_DUE + ' due' : '')]] : [], [['setup', 'Setup']]);
+const OLD_TAB = { todo: 'today', explore: 'growth', resume: 'career' };
 const parseHash = () => {
-  const [t, a] = location.hash.slice(1).split('/');
+  let [t, a] = location.hash.slice(1).split('/');
+  t = OLD_TAB[t] || t;
   if (!TABS.some((x) => x[0] === t)) return;
   state.tab = t;
   if (t === 'log' && /^\d{4}-\d{2}-\d{2}$/.test(a || '') && byDate[a]) state.day = a;
-  if (t === 'explore' && ['activity', 'kanban', 'graph'].includes(a)) state.sub = a;
 };
-const setHash = () => { try { history.replaceState(null, '', '#' + state.tab + (state.tab === 'log' ? '/' + state.day : state.tab === 'explore' ? '/' + state.sub : '')); } catch (e) { /* file:// quirks */ } };
+const setHash = () => { try { history.replaceState(null, '', '#' + state.tab + (state.tab === 'log' ? '/' + state.day : '')); } catch (e) { /* file:// quirks */ } };
 const go = (tab, opts = {}) => { state.tab = tab; Object.assign(state, opts); render(); window.scrollTo({ top: 0 }); };
 
 /* ───────── shared fragments ───────── */
@@ -432,37 +488,56 @@ function threadRow(t) {
 const q1 = (s) => String(s).replace(/(["$`\\])/g, '\\$1');
 const sweepCmd = () => CLEANUP.map((t) => 'sh scripts/dlog "' + q1(t.latest.title + ' — closed (sweep)') + '" --status done --what "settled elsewhere; thread swept" --agent sweep --repo "' + q1(t.repo) + '"').join('\n');
 
-/* ───────── TODAY ───────── */
+/* ───────── TODAY: next move, what's on you, what moved ───────── */
+function todoCompact() {
+  if (!TODOS.length) return ''; // to-dos are optional: logs/todos.jsonl, written by your own tooling
+  const t0 = todoNow();
+  const open = TODOS.filter((t) => t.status === 'pending').sort((a, b) => (todoLate(b) - todoLate(a)) || (a.due || '9').localeCompare(b.due || '9'));
+  const doneToday = TODOS.filter((t) => t.status === 'done' && t.done === t0).length;
+  const row = (t) => {
+    const due = !t.due ? '' : t.due < t0 ? dayDiff(t0, t.due) + 'd overdue' : t.due === t0 ? 'due today' : 'due ' + fmtDay(t.due);
+    return '<div class="td' + (todoLate(t) ? ' late' : '') + '"><span class="tt2">' + esc(t.title) + '</span><span class="age">' + (t.repo ? '<span class="chip">' + esc(t.repo) + '</span> ' : '') + esc(due) + (t.delays.length ? ' · moved ' + t.delays.length + '×' : '') + '</span>' +
+      (t.note ? '<span class="tn2">' + esc(clip(t.note, 120)) + '</span>' : '') + '</div>';
+  };
+  const shown = state.allTodo ? open : open.slice(0, 6);
+  return '<section class="card glass"><h2>On you <span class="n">' + open.length + ' open · ' + open.filter(todoLate).length + ' late · ' + doneToday + ' done today</span></h2>' +
+    (shown.map(row).join('') || '<p class="empty">Nothing waiting on you.</p>') +
+    (open.length > 6 ? '<div class="more"><span>' + (state.allTodo ? '' : (open.length - 6) + ' more') + '</span><button class="link" data-act="alltodo">' + (state.allTodo ? 'Show less' : 'Show all') + '</button></div>' : '') +
+    '</section>';
+}
 function viewToday() {
   const nu = ACTIVE[0], todayEs = ALL.filter((e) => e.date === TODAY);
   const cnt = []; { let d = TODAY; for (let i = 0; i < 14; i++) { cnt.unshift({ d, all: ALL.filter((e) => e.date === d).length, done: ALL.filter((e) => e.date === d && e.status === 'done').length }); d = prevDay(d); } }
-  const mx = Math.max(1, ...cnt.map((c) => c.all)), first = ACTIVE.slice(0, 7);
+  const mx = Math.max(1, ...cnt.map((c) => c.all)), threads = state.allOpen ? ACTIVE : ACTIVE.slice(0, 7);
   const n = (s) => todayEs.filter((e) => e.status === s).length;
-  const recent = ALL.filter((e) => e.status === 'done').slice(-9).reverse();
-  const byRepo = {}; WK.forEach((e) => { byRepo[e.repo] = (byRepo[e.repo] || 0) + 1; });
-  const repoRows = Object.entries(byRepo).sort((a, b) => b[1] - a[1]).slice(0, 8), rmx = repoRows.length ? repoRows[0][1] : 1;
-  return '<div class="hello"><span>' + (CONFIG.owner ? esc(CONFIG.owner) + ' · ' : '') + esc(fmtDay(TODAY)) + '</span><span>' + (STREAK > 1 ? STREAK + '-day logging streak' : '') + '</span></div>' +
+  const recent = ALL.filter((e) => e.status === 'done').slice(-8).reverse();
+  const stuck = SUG.filter((s) => s.sev >= 3).slice(0, 2);
+  const R = REPORT;
+  const coachStrip = R && R.stretch ? '<button class="strip glass" data-act="tab" data-k="growth"><span class="lbl">This week\'s stretch</span><b>' + esc(R.stretch.title) + '</b><span class="muted">' + esc(clip(R.experiment ? R.experiment.text : '', 120)) + '</span><span class="faint">Growth →</span></button>' : '';
+  return '<div class="hello"><span>' + (CONFIG.owner ? esc(CONFIG.owner) + ' · ' : '') + esc(fmtDay(TODAY)) + '</span><span>' + (STREAK > 1 ? STREAK + '-day logging streak' : '') + '</span></div>' + coachStrip +
     '<div class="grid3"><div>' +
     (nu ? '<section class="next glass s-' + nu.latest.status + '"><div class="lbl">Next up</div><div class="big">' + esc(bare(nu.latest.title)) + '</div>' +
       '<div class="nx">' + (f(nu.latest, 'next') ? '→ ' + md(clip(f(nu.latest, 'next'), 200)) : md(headline(nu.latest))) + '</div>' +
       '<div class="meta"><span class="chip">' + esc(nu.repo) + '</span>' + stat(nu.latest.status) + '<span class="faint">' + ageLabel(nu.age) + ' old</span><span style="flex:1"></span>' +
       '<button class="btn primary" data-act="goentry" data-id="' + nu.latest.id + '">Open entry</button></div></section>'
       : '<section class="next glass"><div class="lbl">Next up</div><div class="big">Nothing open. Log something, or enjoy it.</div></section>') +
+    (stuck.length ? '<section class="card glass warn"><h2>Stuck</h2>' + stuck.map((s) => '<div class="sug"><div class="n">!</div><div><div class="h">' + esc(s.h) + '</div><div class="a">' + esc(s.a) + '</div></div></div>').join('') + '</section>' : '') +
     '<section class="card glass"><h2>Open threads <span class="n">' + ACTIVE.length + ' active</span></h2>' +
-    (first.length ? first.map(threadRow).join('') : '<p class="empty">No open threads.</p>') +
-    (ACTIVE.length > 7 ? '<div class="more"><span>' + (ACTIVE.length - 7) + ' more</span><button class="link" data-act="allopen">Show all</button></div>' : '') + '</section></div>' +
-    '<div><section class="card glass"><h2>Today</h2><div class="trio"><div><div class="big-num">' + n('done') + '</div><span>done</span></div><div><div class="big-num">' + n('blocked') + '</div><span>blocked</span></div><div><div class="big-num">' + n('approval') + '</div><span>need you</span></div></div>' +
+    (threads.length ? threads.map(threadRow).join('') : '<p class="empty">No open threads.</p>') +
+    (ACTIVE.length > 7 ? '<div class="more"><span>' + (state.allOpen ? '' : (ACTIVE.length - 7) + ' more') + '</span><button class="link" data-act="allopen">' + (state.allOpen ? 'Show less' : 'Show all') + '</button></div>' : '') + '</section></div>' +
+    '<div>' + todoCompact() +
+    '<section class="card glass"><h2>Today</h2><div class="trio"><div><div class="big-num">' + n('done') + '</div><span>done</span></div><div><div class="big-num">' + n('blocked') + '</div><span>blocked</span></div><div><div class="big-num">' + n('approval') + '</div><span>need you</span></div></div>' +
     '<div class="bars" role="img" aria-label="Entries per day, last 14 days">' + cnt.map((c) => '<i title="' + c.d + ': ' + c.all + ' entries, ' + c.done + ' done"><b class="o" style="height:' + Math.round(((c.all - c.done) / mx) * 54) + 'px"></b><b style="height:' + Math.round((c.done / mx) * 54) + 'px"></b></i>').join('') + '</div>' +
-    '<div class="barlab">' + cnt.map((c) => '<span>' + wd(c.d)[0] + '</span>').join('') + '</div></section>' +
-    '<section class="card glass"><h2>This week by repo <span class="n">' + CUR.n + ' entries</span></h2>' +
-    (repoRows.map(([r, c]) => '<div class="rb"><span>' + esc(r) + '</span><i><b style="width:' + Math.round((c / rmx) * 100) + '%"></b></i><span>' + c + '</span></div>').join('') || '<p class="empty">Nothing this week.</p>') + '</section>' +
+    '<div class="barlab">' + cnt.map((c) => '<span>' + wd(c.d)[0] + '</span>').join('') + '</div></section></div>' +
+    '<div><section class="card glass"><h2>Recently done <span class="n">latest ' + recent.length + '</span></h2>' +
+    (recent.map((e) => '<div class="rd"><span class="t">' + (e.date === TODAY ? '' : e.date.slice(5) + ' ') + esc(e.time || '') + '</span><button class="link plain" data-act="goentry" data-id="' + e.id + '">' + esc(bare(e.title)) + '</button><span class="hl">' + esc(e.repo) + (headline(e) && headline(e) !== e.title ? ' · ' + esc(clip(headline(e), 90)) : '') + '</span></div>').join('') || '<p class="empty">Nothing done yet.</p>') + '</section>' +
     (CLEANUP.length ? '<section class="card glass"><details class="fold"><summary>Cleanup · ' + CLEANUP.length + ' stale or probably settled</summary>' +
       '<p class="muted" style="margin-bottom:8px">Open for 14+ days, or a later done entry covers them. Closing keeps your open list honest.</p>' +
       CLEANUP.slice(0, 6).map((t) => '<div class="kc">' + esc(clip(t.latest.title, 80)) + '<small>' + esc(t.repo) + ' · ' + ageLabel(t.age) + ' · ' + t.cls + '</small></div>').join('') +
       (CLEANUP.length > 6 ? '<p class="faint" style="margin:6px 0">+' + (CLEANUP.length - 6) + ' more</p>' : '') +
-      '<p style="margin-top:10px"><button class="btn" data-act="copysweep">Copy close-all commands</button></p></details></section>' : '') + '</div>' +
-    '<div><section class="card glass"><h2>Recently done <span class="n">latest ' + recent.length + '</span></h2>' +
-    (recent.map((e) => '<div class="rd"><span class="t">' + (e.date === TODAY ? '' : e.date.slice(5) + ' ') + esc(e.time || '') + '</span><button class="link plain" data-act="goentry" data-id="' + e.id + '">' + esc(bare(e.title)) + '</button><span class="hl">' + esc(e.repo) + (headline(e) && headline(e) !== e.title ? ' · ' + esc(clip(headline(e), 90)) : '') + '</span></div>').join('') || '<p class="empty">Nothing done yet.</p>') + '</section></div></div>';
+      '<p style="margin-top:10px"><button class="btn" data-act="copysweep">Copy close-all commands</button></p></details></section>' : '') +
+    (CHORES.length ? '<section class="card glass"><details class="fold"><summary>Checklists & lessons · ' + CHORES.length + '</summary>' + choresPanels() + '</details></section>' : '') +
+    '</div></div>';
 }
 
 /* ───────── LOG ───────── */
@@ -513,75 +588,225 @@ function viewLog() {
     '<section class="card glass">' + (es.map((e) => entryHtml(e)).join('') || '<p class="empty">No entries match the filters.</p>') + '</section></div>' + aside + '</div>';
 }
 
-/* ───────── GROWTH ───────── */
-function viewGrowth() {
-  const openN = ACTIVE.length, wide = window.innerWidth >= 1400;
-  const verdictText = CUR.n ? `This week: ${CUR.shipped} shipped${PREV.n ? ' (' + (CUR.shipped >= PREV.shipped ? 'up from ' : 'down from ') + PREV.shipped + ')' : ''}, ${openN} open thread${openN === 1 ? '' : 's'}, ${CUR.blocked} blocked entr${CUR.blocked === 1 ? 'y' : 'ies'}.` : 'No entries in the last 7 days.';
-  const first = SUG.find((s) => s.sev > 0) || SUG[0];
-  const pats = Object.keys(TAX).map((k) => [k, CUR[k], PREV[k]]).sort((a, b) => b[1] - a[1]);
-  const mq = MIRROR_QS[dObj(TODAY).getDate() % MIRROR_QS.length];
-  const snaps = GROWTH.slice(-8).reverse();
-  const more = '<h2>What your work is made of <span class="n">share of this week\'s entries</span></h2>' +
-    pats.slice(0, 6).map(([k, v, p]) => '<div class="pat"><span>' + TAX_LABEL[k] + '</span><i><b style="width:' + Math.round((v / Math.max(1, CUR.n)) * 100) + '%"></b></i><span class="muted">' + v + ' · ' + Math.round((v / Math.max(1, CUR.n)) * 100) + '%' + (PREV.n ? ' (was ' + p + ')' : '') + '</span></div>').join('') +
-    '<h2 style="margin-top:18px">Reflection</h2><p style="font-size:16px">' + esc(mq) + '</p>' +
-    (snaps.length ? '<h2 style="margin-top:18px">Weekly snapshots</h2><table class="tbl"><tr><th>Week ending</th><th>Entries</th><th>Blocked</th><th>Waiting</th><th>After midnight</th></tr>' + snaps.map((s) => '<tr><td>' + esc(s.week_end) + '</td><td>' + s.entries + '</td><td>' + s.blocked + '</td><td>' + s.waiting + '</td><td>' + s.lateNight + '</td></tr>').join('') + '</table>' : '') +
-    (PROFILE_MD ? '<h2 style="margin-top:18px">profile.md</h2>' + mdBlock(PROFILE_MD) : '');
-  return '<section class="verdict glass"><div class="big">' + esc(verdictText) + '</div><div class="coach">' + esc(COACH.name) + ': ' + esc(COACH.open) + '</div></section>' +
-    '<div class="grid3"><div><section class="card glass"><h2>What to look at <span class="n">top ' + SUG.length + ', each with evidence</span></h2>' +
-    (SUG.length ? SUG.map((s, i) => '<div class="sug"><div class="n">' + (i + 1) + '</div><div><div class="h">' + esc(s.h) + '</div><div class="a">' + esc(s.a) + '</div></div>' +
-      '<details' + (wide && i === 0 ? ' open' : '') + '><summary>Evidence · ' + s.ev.length + ' entries</summary><ul>' + s.ev.map((e) => '<li><button class="link" data-act="goentry" data-id="' + e.id + '">' + esc(e.date.slice(5) + ' ' + (e.time || '')) + ' · ' + esc(clip(e.title, 90)) + '</button></li>').join('') + '</ul></details></div>').join('') : '<p class="empty">Clean week. Nothing stands out.</p>') +
-    '<p class="muted" style="margin-top:8px"><i>' + esc(COACH.close) + '</i></p></section></div>' +
-    '<aside>' + (first ? '<section class="one glass"><b>This week\'s one change</b><span style="font-size:18px;font-weight:650">' + esc(first.a) + '</span></section>' : '') +
-    '<section class="card glass"><h2>Numbers <span class="n">last 7 days</span></h2><div class="trio">' +
-    [['Shipped', CUR.shipped, delta(CUR.shipped, PREV.n ? PREV.shipped : null)], ['Open', openN, ''], ['Blocked', CUR.blocked, delta(CUR.blocked, PREV.n ? PREV.blocked : null)]].map(([l, v, dl]) => '<div><div class="big-num">' + v + '</div><span>' + l + '</span>' + (dl ? '<span>' + dl + '</span>' : '') + '</div>').join('') + '</div>' +
-    '<p class="muted">' + CUR.n + ' entries · ' + CUR.late + ' after midnight · ' + CUR.waiting + ' waiting on you</p></section></aside>' +
-    '<section class="card glass" style="min-width:0">' + (wide ? more : '<details class="fold"><summary>More: patterns, reflection, history</summary>' + more + '</details>') + '</section></div>';
+/* ───────── LEARN ───────── */
+function viewLearning() {
+  if (!LEARN || !LEARN.state) return '<section class="card glass"><h2>Learn</h2><p class="empty">No learning system found at learning/.</p></section>';
+  const s = LEARN.state, cards = LEARN.cards || [], today = todoNow();
+  const tmr = (() => { const d = new Date(today + 'T12:00:00'); d.setDate(d.getDate() + 1); return ymd(d); })();
+  const dueToday = cards.filter((c) => c.nextDue && c.nextDue <= today);
+  const dueTmr = cards.filter((c) => c.nextDue === tmr);
+  const lapses = cards.reduce((a, c) => a + (c.lapses || 0), 0);
+  const boxes = [0, 1, 2, 3, 4].map((b) => cards.filter((c) => (c.box || 0) === b).length);
+  const bmx = Math.max(1, ...boxes);
+  const weeks = LEARN.weeks || [];
+  const allL = weeks.flatMap((w) => w.lessons);
+  const total = allL.length || 25;
+  const taughtN = allL.filter((l) => l.n < s.lessonPointer).length;
+  const pct = Math.round((taughtN / total) * 100);
+  const nextL = allL.find((l) => l.n === s.lessonPointer);
+  const sheets = (LEARN.sheets || []).slice().reverse();
+  const sheetsOpen = sheets.filter((sh) => sh.answered < sh.questions);
+  const tips = LEARN.tips || [];
+  return '<section class="next glass"><div class="lbl">Daily learning · ' + esc(s.course || '') + ' · started ' + esc(s.started || '') + '</div>' +
+    '<div class="big">' + (nextL ? 'Next: ' + nextL.n + '. ' + esc(nextL.title) : 'Course complete — capstone shipped.') + '</div>' +
+    '<div class="nx">' + (dueToday.length ? '<b>' + dueToday.length + ' cards due for recall</b> — answer the open sheets below; your review run grades them.' : 'Nothing due today. ' + dueTmr.length + ' due tomorrow. The 12:00 cron grades + teaches the next lesson.') + ' · ' + taughtN + '/' + total + ' lessons · ' + cards.length + ' cards · ' + lapses + ' lapses</div>' +
+    '<div class="rb" style="margin-top:10px"><span>progress</span><i><b style="width:' + pct + '%"></b></i><span>' + pct + '%</span></div>' +
+    '<div style="margin-top:6px"><span class="chip">box 0 · ' + boxes[0] + '</span><span class="chip">box 1 · ' + boxes[1] + '</span><span class="chip">box 2 · ' + boxes[2] + '</span><span class="chip">box 3 · ' + boxes[3] + '</span><span class="chip">box 4 · ' + boxes[4] + '</span></div>' +
+    '</section>' +
+    '<div class="grid3"><div>' +
+    '<section class="card glass"><h2>Recall due <span class="n">' + dueToday.length + ' now · ' + dueTmr.length + ' tomorrow</span></h2>' +
+    (dueToday.map((c) => '<div class="kc"><small>' + esc(c.id) + ' · box ' + (c.box || 0) + (c.tag ? ' · ' + esc(c.tag) : '') + '</small>' + esc(clip(bare(c.q), 120)) + '</div>').join('') || '<p class="empty">Clear. Answer open sheets to keep the chain alive.</p>') +
+    '</section>' +
+    '<section class="card glass"><h2>Answer sheets <span class="n">' + sheetsOpen.length + ' open</span></h2>' +
+    (sheets.map((sh) => '<div class="mat">' + (sh.answered >= sh.questions ? dot('done') : dot('progress')) + '<div><b>' + esc(sh.date) + '</b> — ' + sh.answered + '/' + sh.questions + ' answered</div><span class="faint" style="margin-left:auto">' + (sh.answered >= sh.questions ? 'ready to grade' : 'awaiting answers') + '</span></div>').join('') || '<p class="empty">None yet.</p>') +
+    '<p class="muted" style="margin-top:8px">Write answers under each <code>A:</code> line, then ask any session: “grade my learning answers”.</p></section>' +
+    '</div><div>' +
+    '<section class="card glass"><h2>Course map <span class="n">' + weeks.length + ' weeks</span></h2>' +
+    weeks.map((w) => '<div class="wcard"><h4>' + esc(w.name) + '</h4>' + w.lessons.map((l) => { const cls = l.n < s.lessonPointer ? 'done' : l.n === s.lessonPointer ? 'next' : ''; return '<span class="lchip ' + cls + (l.apply ? ' apply' : '') + '">' + l.n + (l.apply ? ' ⚑ apply' : '') + '</span>'; }).join('') + '</div>').join('') +
+    '</section></div>' +
+    '<div>' +
+    '<section class="card glass"><h2>Tips & mnemonics <span class="n">' + tips.length + '</span></h2>' +
+    tips.map((t) => '<details class="trow"><summary><span class="tipk">' + esc(t.k) + '</span></summary><div class="tbody"><p>' + esc(t.v) + '</p></div></details>').join('') +
+    '<div class="wcard" style="margin-top:10px"><h4>Weekly ritual</h4><p style="font-size:14px;margin:0"><b>A-T-A-H signal scan</b> — Saturdays, 20 min, 2 sources max, 1 card max. Adopt · Trial · Assess · Hold. Timeboxed so trends don\'t cause the “too scattered” thrash.</p></div>' +
+    '</section>' +
+    '<section class="card glass"><h2>Materials</h2>' +
+    '<div class="mat">📘<div><a class="link plain" href="../learning/CURRICULUM.html">Full curriculum</a> — visual course map, mental models, progress tracker</div></div>' +
+    '<div class="mat">📄<div><a class="link plain" href="../learning/CURRICULUM.md">Curriculum source</a> — the markdown behind the tab</div></div>' +
+    '<div class="mat">🗂<div><code>learning/reviews/</code> — answer sheets by date</div></div>' +
+    '<div class="mat">🃏<div><code>learning/cards.jsonl</code> — the SRS card bank</div></div>' +
+    '</section>' +
+    (s.log && s.log.length ? '<section class="card glass"><h2>Learning log</h2>' + s.log.slice(-4).reverse().map((l) => '<div class="rd"><span class="t">' + esc(l.date || '') + '</span><span class="hl">' + esc(clip(l.event || '', 130)) + '</span></div>').join('') + '</section>' : '') +
+    '</div></div>';
 }
 
-/* ───────── EXPLORE ───────── */
-function viewExplore() {
-  const sub = '<div class="sub">' + [['activity', 'Activity'], ['kanban', 'Kanban'], ['graph', 'Topic graph']].map(([k, l]) => '<button class="pill" data-act="sub" data-k="' + k + '" aria-pressed="' + (state.sub === k) + '">' + l + '</button>').join('') + '</div>';
-  if (state.sub === 'kanban') {
-    const card = (id, title, small) => '<div class="kc"><button class="link plain" data-act="goentry" data-id="' + id + '">' + esc(clip(bare(title), 80)) + '</button><small>' + small + '</small></div>';
-    const cols = [['blocked', 'Blocked'], ['approval', 'Needs you'], ['progress', 'In progress'], ['dispatched', 'Dispatched']].map(([s, l]) => [s, l, ACTIVE.filter((t) => t.latest.status === s)]);
-    const dn = WK.filter((e) => e.status === 'done').slice().reverse();
-    return sub + '<div class="kan">' + cols.filter(([, , ts]) => ts.length).map(([s, l, ts]) => '<section class="kcol glass"><h3>' + dot(s) + l + ' <span class="faint">' + ts.length + '</span></h3>' +
-      ts.slice(0, 10).map((t) => card(t.latest.id, t.latest.title, esc(t.repo) + ' · ' + ageLabel(t.age))).join('') +
-      (ts.length > 10 ? '<p class="faint">+' + (ts.length - 10) + ' more</p>' : '') + '</section>').join('') +
-      (cols.every(([, , ts]) => !ts.length) ? '<section class="kcol glass"><h3>Nothing open</h3><p class="empty">No blocked, waiting or in-progress threads.</p></section>' : '') + '<section class="kcol glass"><h3>' + dot('done') + 'Done this week <span class="faint">' + dn.length + '</span></h3>' + (dn.slice(0, 10).map((e) => card(e.id, e.title, esc(e.repo) + ' · ' + e.date.slice(5))).join('') || '<p class="empty">Nothing yet</p>') + (dn.length > 10 ? '<p class="faint">+' + (dn.length - 10) + ' more</p>' : '') + '</section></div>';
-  }
-  if (state.sub === 'graph') return sub + '<section class="card glass"><h2>Topic graph <span class="n">topics from scripts/topics.json · node size = entries · line = often together</span></h2><div id="cy"></div><div id="cyInfo" class="muted" style="margin-top:10px"></div></section>';
-  const rows = DAYS.slice(0, 28).map((d) => {
-    const h = Array(24).fill(0); d.entries.forEach((e) => { if (e.time) h[+e.time.split(':')[0]]++; });
-    return '<div class="hr"><span class="ax">' + esc(fmtDay(d.date)) + '</span>' + h.map((c, i) => '<i class="' + (c ? 'l' + (c > 4 ? 3 : c > 1 ? 2 : 1) : '') + (i < 4 ? ' late' : '') + '" title="' + d.date + ' ' + String(i).padStart(2, '0') + ':00 — ' + c + ' entries"></i>').join('') + '<span class="ax">' + d.entries.length + '</span></div>';
-  }).join('');
-  return sub + '<section class="card glass"><h2>Activity <span class="n">entries per hour, last 28 days · red = after midnight</span></h2><div class="hr" style="margin-bottom:4px"><span></span>' + Array.from({ length: 24 }, (_, i) => '<span class="ax" style="text-align:center">' + (i % 6 === 0 ? String(i).padStart(2, '0') : '') + '</span>').join('') + '<span></span></div><div class="heat">' + rows + '</div></section>';
+/* ───────── GROWTH: coach report (scripts/weekly.mjs) + skill map ───────── */
+const topicRx = () => TOPICS.map(([id, g, re]) => { try { return [id, g, new RegExp(re, 'i')]; } catch (e) { return null; } }).filter(Boolean);
+const hayOf = (e) => (e.title + ' ' + f(e, 'what') + ' ' + f(e, 'why')).toLowerCase();
+const SKILLS = Object.fromEntries(((REPORT && REPORT.skills) || []).map((s) => [s.id, s]));
+const GROUP_C = { product: '#3b82c4', infra: '#7a5af0', business: '#d07a1f', meta: '#1f9e8a', growth: '#c0478a', personal: '#7d8b2e' };
+const TREND_C = { growing: 'var(--done)', steady: '#8fa3ad', fading: 'var(--progress)', dormant: '#c9d3d8' };
+const ENTRY_AT = new Map(ALL.map((e) => [e.date + ' ' + (e.time || '').padStart(5, '0'), e]));
+const findEntry = (x) => ENTRY_AT.get(x.date + ' ' + String(x.time || '').padStart(5, '0'));
+const spark = (vals) => {
+  const pts = vals.map((v, i) => [i, v]).filter(([, v]) => typeof v === 'number');
+  if (pts.length < 2) return '<span class="faint">–</span>';
+  const W = 110, H = 24, mx = Math.max(...pts.map((p) => p[1])), mn = Math.min(...pts.map((p) => p[1])), n = Math.max(1, vals.length - 1);
+  const xy = pts.map(([i, v]) => (i / n * W).toFixed(1) + ',' + (H - 3 - ((v - mn) / Math.max(1e-9, mx - mn)) * (H - 6)).toFixed(1));
+  return '<svg class="spark" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><polyline fill="none" stroke="var(--accent)" stroke-width="1.6" points="' + xy.join(' ') + '"/><circle r="2.4" fill="var(--accent)" cx="' + xy[xy.length - 1].split(',')[0] + '" cy="' + xy[xy.length - 1].split(',')[1] + '"/></svg>';
+};
+const isoMon = (d) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() - (x.getUTCDay() + 6) % 7); return x.toISOString().slice(0, 10); };
+
+function topicWeeks() {
+  const weeks = []; { const x = new Date(isoMon(TODAY) + 'T00:00:00Z'); for (let i = 0; i < 12; i++) { weeks.unshift(x.toISOString().slice(0, 10)); x.setUTCDate(x.getUTCDate() - 7); } }
+  const tp = topicRx(), grid = new Map(tp.map(([id]) => [id, Array(12).fill(0)]));
+  for (const e of ALL) { const i = weeks.indexOf(isoMon(e.date)); if (i < 0) continue; const h = hayOf(e); tp.forEach(([id, , re]) => { if (re.test(h)) grid.get(id)[i]++; }); }
+  const last4 = (v) => v.slice(-4).reduce((s, x) => s + x, 0);
+  const all = [...grid].filter(([, v]) => v.some(Boolean)).sort((a, b) => last4(b[1]) - last4(a[1]));
+  const rows = state.allTopics ? all : all.slice(0, 15);
+  return '<section class="card glass"><h2>Where your weeks went <span class="n">each row scaled to its own peak, so you see when a topic rose or faded · last 12 weeks · sorted by the last 4 · click a topic</span></h2><div class="tw">' +
+    '<span></span>' + weeks.map((w, i) => '<span class="ax">' + (i % 3 === 0 ? (+w.slice(8)) + ' ' + MON[+w.slice(5, 7) - 1] : '') + '</span>').join('') +
+    rows.map(([id, v]) => {
+      const s = SKILLS[id];
+      return '<button class="link plain twl" data-act="topic" data-k="' + esc(id) + '" title="' + esc(id) + '"><span class="gd" style="background:' + (GROUP_C[(s || {}).group] || 'var(--note)') + '"></span>' + esc(id) + (s && s.trend === 'growing' ? ' <span class="tg up">↑</span>' : s && s.trend === 'fading' ? ' <span class="tg dn">↓</span>' : '') + '</button>' +
+        v.map((c, i) => '<i class="' + (c ? 'on' : '') + '" style="' + (c ? 'opacity:' + (0.12 + 0.88 * (c / Math.max(...v))).toFixed(2) : '') + '" title="' + esc(id) + ' · week of ' + weeks[i] + ': ' + c + ' entries"></i>').join('');
+    }).join('') + '</div>' + (all.length > 15 ? '<div class="more"><span>' + (state.allTopics ? '' : (all.length - 15) + ' quieter topics hidden') + '</span><button class="link" data-act="alltopics">' + (state.allTopics ? 'Show top 15' : 'Show all') + '</button></div>' : '') + '</section>';
 }
+
+function viewGrowth() {
+  const R = REPORT;
+  if (!R) return '<section class="card glass"><p class="empty">No growth report yet. Run <code>dlog weekly</code>, then rebuild.</p></section>';
+  const c = R.cur || {}, p = R.prev || {}, lx = R.lastExperiment, st = R.strength, sx = R.stretch;
+  const evList = (es) => es && es.length ? '<details><summary>Evidence · ' + es.length + ' entries</summary><ul>' + es.map((e) => { const x = findEntry(e); return '<li>' + (x ? '<button class="link" data-act="goentry" data-id="' + x.id + '">' : '<span>') + esc(e.date.slice(5) + ' ' + e.time + ' · ' + clip(e.title, 80)) + (x ? '</button>' : '</span>') + '</li>'; }).join('') + '</ul></details>' : '';
+  const hero = '<section class="verdict glass"><div class="lbl">' + esc(COACH.name) + ' · week ' + esc(fmtDay(R.window.from || TODAY)) + ' → ' + esc(fmtDay(R.window.to)) + '</div>' +
+    '<div class="big">' + esc(R.headline) + '</div>' +
+    (lx ? '<div class="lx ' + (lx.hit ? 'hit' : 'miss') + '">' + (lx.hit ? '✓ Last week\'s experiment hit' : '○ Last week\'s experiment missed') + ' — ' + esc(lx.metric) + ' ' + lx.actual + ' vs target ' + esc(lx.cmp) + ' ' + lx.target + '. ' + (lx.hit ? 'That is a habit forming. Keep it.' : 'No shame — we adjust the drill, not the goal.') + '</div>' : '') +
+    '<div class="coach">' + esc(COACH.open) + '</div></section>';
+  const cards = '<div class="coachrow">' +
+    '<section class="card glass cc good"><div class="lbl">What grew</div>' + (st ? '<div class="h">' + esc(st.title) + '</div><p>' + esc(st.why) + '</p>' : '<p class="empty">Not enough signal yet. Log outcomes with numbers and proof, and I will find it.</p>') + '</section>' +
+    '<section class="card glass cc stretch"><div class="lbl">Stretch next</div>' + (sx ? '<div class="h">' + esc(sx.title) + '</div><p>' + esc(sx.why) + '</p>' + (sx.goal ? '<p class="faint">Ties to your goal: ' + esc(sx.goal) + '</p>' : '') + evList(sx.evidence) : '<div class="h">No weak spot stands out.</div><p>Pick a harder problem next week.</p>') + '</section>' +
+    '<section class="card glass cc exp"><div class="lbl">Your experiment this week</div><div class="h">' + esc(R.experiment ? R.experiment.text : 'Keep the habits that made this week work.') + '</div><p class="q">' + esc(R.question) + '</p>' +
+      ((R.otherStretches || []).length ? '<details class="fold"><summary>Also worth watching</summary>' + R.otherStretches.map((o) => '<p><b>' + esc(o.title) + '</b><br><span class="muted">' + esc(o.drill) + '</span></p>').join('') + '</details>' : '') + '</section></div>';
+  const ROWS = [['Shipped', 'done', 0], ['Done with proof', 'verifiedPct', 0, '%'], ['Done without proof', 'untested', 1], ['Corrections', 'corrections', 1], ['Waiting on you', 'waiting', 1], ['Blocked', 'blocked', 1],
+    ['Plan entries', 'plan', 0], ['Fix entries', 'fix', 1], ['Numbers in done', 'numbersPct', 0, '%'], ['Repos touched', 'repos', 1], ['After midnight', 'lateNight', 1]];
+  const hist = GROWTH.slice(-12);
+  const score = '<section class="card glass"><h2>Scoreboard <span class="n">last 7 days vs the 7 before · line = weekly snapshots</span></h2><table class="tbl sb"><tr><th>Metric</th><th>Before</th><th>Now</th><th></th><th class="wide-cell">12 weeks</th></tr>' +
+    ROWS.map(([l, k, down, u]) => {
+      const a = c[k], b = p[k], cls = b == null || a === b ? '' : (down ? a < b : a > b) ? 'up' : 'dn';
+      return '<tr><td>' + l + '</td><td class="muted">' + (b ?? '–') + (u && b != null ? u : '') + '</td><td><b>' + (a ?? '–') + (u && a != null ? u : '') + '</b></td><td class="' + cls + '">' + (cls === 'up' ? '▲ better' : cls === 'dn' ? '▼ worse' : '') + '</td><td class="wide-cell">' + spark(hist.map((s) => s[k])) + '</td></tr>';
+    }).join('') + '</table></section>';
+  const areas = R.areas || [], amx = Math.max(1, ...areas.map((a) => a.recent));
+  const areaCard = '<section class="card glass"><h2>Skill areas <span class="n">topic hits, last 4 weeks · change vs the 4 before</span></h2>' +
+    areas.map((a) => '<div class="pat"><span>' + esc(a.skill) + '</span><i><b style="width:' + Math.round((a.recent / amx) * 100) + '%"></b></i><span class="' + (a.trendPct >= 30 ? 'up' : a.trendPct <= -30 ? 'dn' : 'muted') + '">' + a.recent + (a.trendPct == null ? ' · new' : ' · ' + (a.trendPct >= 0 ? '+' : '') + a.trendPct + '%') + '</span></div>').join('') +
+    (R.goals && R.goals.length ? '<h2 style="margin-top:18px">Your goals <span class="n">profile.md</span></h2><ol class="goals">' + R.goals.map((g) => '<li>' + md(g) + '</li>').join('') + '</ol>' : '') +
+    (R.uncoveredPct > 15 ? '<p class="faint" style="margin-top:10px">' + R.uncoveredPct + '% of this week\'s entries match no topic. Extend <code>scripts/topics.json</code> so the map sees them.</p>' : '') + '</section>';
+  const graph = '<section class="card glass"><h2>Skill map <span class="n">size = entries · centre = busiest last 4 weeks · colour = trend · line = topics that go together more than chance (lift)</span></h2>' +
+    '<div class="gwrap"><div id="cy"></div><div id="cyInfo" class="gi"><p class="muted">Click a topic to see its depth, what it pulls along, and the latest work.</p></div></div>' +
+    '<div class="legend-g">' + Object.entries(TREND_C).map(([k, v]) => '<span><i style="background:' + v + '"></i>' + k + '</span>').join('') + '<span class="faint">ring = area:</span>' + Object.entries(GROUP_C).map(([k, v]) => '<span><i style="background:transparent;border:2px solid ' + v + '"></i>' + k + '</span>').join('') + '</div></section>';
+  const rows = DAYS.slice(0, 21).map((d) => {
+    const h = Array(24).fill(0); d.entries.forEach((e) => { if (e.time) h[+e.time.split(':')[0]]++; });
+    return '<div class="hr"><span class="ax">' + esc(fmtDay(d.date)) + '</span>' + h.map((n, i) => '<i class="' + (n ? 'l' + (n > 4 ? 3 : n > 1 ? 2 : 1) : '') + (i < 4 ? ' late' : '') + '" title="' + d.date + ' ' + String(i).padStart(2, '0') + ':00 — ' + n + ' entries"></i>').join('') + '<span class="ax">' + d.entries.length + '</span></div>';
+  }).join('');
+  const rhythm = '<section class="card glass"><details class="fold"><summary>Work rhythm · entries per hour, last 21 days (red = after midnight)</summary><div class="hr" style="margin-bottom:4px"><span></span>' + Array.from({ length: 24 }, (_, i) => '<span class="ax" style="text-align:center">' + (i % 6 === 0 ? String(i).padStart(2, '0') : '') + '</span>').join('') + '<span></span></div><div class="heat">' + rows + '</div></details></section>';
+  return hero + cards + '<div class="grid2">' + score + areaCard + '</div>' + graph + topicWeeks() + rhythm +
+    '<p class="muted" style="margin:10px 4px"><i>' + esc(COACH.close) + '</i> · Weekly numbers come from <code>dlog weekly</code>; this page rebuilds on every <code>dlog … --rebuild</code>.</p>';
+}
+
+let CY = null, LINKS = new Map(), HIT = new Map();
 function drawGraph() {
   const box = $('#cy'); if (!box) return;
   if (typeof cytoscape === 'undefined') { box.innerHTML = '<p class="empty" style="padding:20px">Cytoscape is not bundled in this build.</p>'; return; }
-  const tp = TOPICS.map(([id, g, re]) => { try { return [id, g, new RegExp(re, 'i')]; } catch (e) { return null; } }).filter(Boolean);
-  const hit = new Map(tp.map(([id]) => [id, []])), co = new Map();
+  const tp = topicRx(), co = new Map(); HIT = new Map(tp.map(([id]) => [id, []]));
+  let N = 0;
   for (const e of ALL) {
-    const hay = (e.title + ' ' + f(e, 'what') + ' ' + f(e, 'why')).toLowerCase(), m = tp.filter(([, , re]) => re.test(hay)).map(([id]) => id);
-    m.forEach((id) => hit.get(id).push(e));
+    const h = hayOf(e), m = tp.filter(([, , re]) => re.test(h)).map(([id]) => id);
+    if (!m.length) continue; N++;
+    m.forEach((id) => HIT.get(id).push(e));
     for (let i = 0; i < m.length; i++) for (let j = i + 1; j < m.length; j++) { const k = [m[i], m[j]].sort().join('|'); co.set(k, (co.get(k) || 0) + 1); }
   }
-  const cs = getComputedStyle(document.documentElement), acc = cs.getPropertyValue('--accent').trim(), line = cs.getPropertyValue('--faint').trim(), fg = cs.getPropertyValue('--fg').trim();
-  const maxN = Math.max(1, ...tp.map(([id]) => hit.get(id).length)), maxE = Math.max(1, ...co.values());
-  const nodes = tp.filter(([id]) => hit.get(id).length).map(([id]) => ({ data: { id, label: id, n: hit.get(id).length, size: Math.round(14 + 28 * Math.sqrt(hit.get(id).length / maxN)) } }));
-  const edges = [...co].filter(([, n]) => n >= Math.max(3, 0.15 * maxE)).map(([k, n]) => { const [s, t] = k.split('|'); return { data: { id: k, source: s, target: t, w: +(1 + 4 * n / maxE).toFixed(1) } }; });
-  const cy = cytoscape({ container: box, elements: [...nodes, ...edges], layout: { name: 'circle', animate: false, padding: 50, sort: (a, b) => b.data('n') - a.data('n') },
-    style: [{ selector: 'node', style: { 'background-color': acc, label: 'data(label)', color: fg, 'font-size': 12, 'text-valign': 'bottom', 'text-margin-y': 4, 'text-background-color': cs.getPropertyValue('--glass-2').trim() || '#fff', 'text-background-opacity': 0.8, 'text-background-padding': 2, width: 'data(size)', height: 'data(size)' } },
-      { selector: 'edge', style: { width: 'data(w)', 'line-color': line, opacity: 0.35, 'curve-style': 'bezier' } }, { selector: '.dim', style: { opacity: 0.12 } }] });
-  cy.on('tap', 'node', (ev) => {
-    const id = ev.target.id(); cy.elements().addClass('dim'); ev.target.closedNeighborhood().removeClass('dim');
-    $('#cyInfo').innerHTML = '<b>' + esc(id) + '</b> · ' + hit.get(id).length + ' entries. Latest: ' + hit.get(id).slice(-4).reverse().map((e) => '<button class="link" data-act="goentry" data-id="' + e.id + '">' + esc(clip(e.title, 60)) + '</button>').join(' · ');
+  // lift = how much more often two topics co-occur than chance. Raw counts just connect the biggest nodes to everything.
+  const cand = [...co].map(([k, n]) => { const [s, t] = k.split('|'); return { k, s, t, n, l: (n * N) / (HIT.get(s).length * HIT.get(t).length) }; })
+    .filter((x) => x.n >= 3 && x.l >= 1.3).sort((a, b) => b.l - a.l);
+  const per = new Map(), keep = []; LINKS = new Map();
+  for (const x of cand) {
+    [[x.s, x.t], [x.t, x.s]].forEach(([a, b]) => { if (!LINKS.has(a)) LINKS.set(a, []); LINKS.get(a).push({ id: b, n: x.n, l: x.l }); });
+    if ((per.get(x.s) || 0) < 3 || (per.get(x.t) || 0) < 3) { keep.push(x); per.set(x.s, (per.get(x.s) || 0) + 1); per.set(x.t, (per.get(x.t) || 0) + 1); }
+  }
+  const cs = getComputedStyle(document.documentElement), cv = (v) => cs.getPropertyValue(v).trim();
+  const trendHex = { growing: cv('--done'), steady: '#8fa3ad', fading: cv('--progress'), dormant: '#c9d3d8' };
+  const maxN = Math.max(1, ...tp.map(([id]) => HIT.get(id).length));
+  const nodes = tp.filter(([id]) => HIT.get(id).length).map(([id, g]) => {
+    const s = SKILLS[id] || {};
+    return { data: { id, label: id, recent: (s.recent || 0) + 0.01, size: Math.round(18 + 38 * Math.sqrt(HIT.get(id).length / maxN)), col: trendHex[s.trend] || trendHex.steady, ring: GROUP_C[g] || cv('--note') } };
   });
-  cy.on('tap', (ev) => { if (ev.target === cy) { cy.elements().removeClass('dim'); $('#cyInfo').textContent = ''; } });
+  const edges = keep.map((x) => ({ data: { id: x.k, source: x.s, target: x.t, w: Math.min(7, 0.8 + x.l * 1.1) } }));
+  CY = cytoscape({ container: box, elements: [...nodes, ...edges],
+    layout: { name: 'concentric', animate: false, padding: 20, minNodeSpacing: 18, startAngle: Math.PI * 1.5, concentric: (n) => n.data('recent'), levelWidth: (ns) => Math.max(1, ns.maxDegree ? Math.max(...ns.map((n) => n.data('recent'))) / 4 : 1) },
+    style: [{ selector: 'node', style: { 'background-color': 'data(col)', 'border-color': 'data(ring)', 'border-width': 3, label: 'data(label)', color: cv('--fg'), 'font-size': 13, 'font-weight': 600, 'text-valign': 'bottom', 'text-margin-y': 4, 'text-background-color': cv('--glass-2') || '#fff', 'text-background-opacity': 0.85, 'text-background-padding': 2, width: 'data(size)', height: 'data(size)' } },
+      { selector: 'edge', style: { width: 'data(w)', 'line-color': cv('--faint'), opacity: 0.4, 'curve-style': 'bezier' } },
+      { selector: '.dim', style: { opacity: 0.1 } }, { selector: 'node.sel', style: { 'border-width': 8, 'border-color': cv('--fg') } }] });
+  CY.on('tap', 'node', (ev) => showTopic(ev.target.id()));
+  CY.on('tap', (ev) => { if (ev.target === CY) { CY.elements().removeClass('dim sel'); $('#cyInfo').innerHTML = '<p class="muted">Click a topic to see its depth, what it pulls along, and the latest work.</p>'; } });
+}
+function showTopic(id) {
+  const info = $('#cyInfo'); if (!info) return;
+  if (CY) { const n = CY.getElementById(id); if (n && n.length) { CY.elements().addClass('dim').removeClass('sel'); n.closedNeighborhood().removeClass('dim'); n.addClass('sel'); } }
+  const s = SKILLS[id] || {}, es = HIT.get(id) || [], links = (LINKS.get(id) || []).sort((a, b) => b.l - a.l).slice(0, 4);
+  const stat2 = (v, l) => '<div><div class="big-num" style="font-size:26px">' + v + '</div><span>' + l + '</span></div>';
+  info.innerHTML = '<h3 style="margin:0 0 2px">' + esc(id) + '</h3><p class="faint" style="margin:0 0 10px">' + esc(s.skill || '') + ' · <span style="color:' + (TREND_C[s.trend] || 'inherit') + '">' + esc(s.trend || '') + '</span>' + (s.first ? ' · ' + esc(s.first) + ' → ' + esc(s.last) : '') + '</p>' +
+    '<div class="trio">' + stat2(es.length, 'entries') + stat2(s.weeks ?? '–', 'weeks active') + stat2((s.recent ?? '–') + '<small style="font-size:14px"> / ' + (s.before ?? '–') + '</small>', '4 wks / 4 before') + '</div>' +
+    '<div class="trio">' + stat2((s.donePct ?? '–') + '%', 'done') + stat2((s.verifiedPct ?? '–') + '%', 'done with proof') + stat2((s.fixPct ?? '–') + '%', 'fix / rework') + '</div>' +
+    (s.fixPct >= 40 ? '<p class="warn-t">Mostly rework here. A short plan or a test harness for this area would pay back fast.</p>' : s.trend === 'growing' && s.verifiedPct >= 50 ? '<p class="good-t">Growing and verified — this is depth you can claim on a resume.</p>' : '') +
+    (links.length ? '<p style="margin:8px 0 4px"><b>Pulls along</b></p>' + links.map((x) => '<button class="pill" data-act="topic" data-k="' + esc(x.id) + '">' + esc(x.id) + ' <span class="faint">×' + x.l.toFixed(1) + '</span></button>').join(' ') : '') +
+    '<p style="margin:12px 0 4px"><b>Latest</b></p>' + es.slice(-5).reverse().map((e) => '<div class="kc"><button class="link plain" data-act="goentry" data-id="' + e.id + '">' + esc(clip(e.title, 70)) + '</button><small>' + esc(e.repo) + ' · ' + e.date.slice(5) + '</small></div>').join('');
 }
 
-/* ───────── setup ───────── */
+
+
+
+
+/* ───────── CAREER: resume bank from logs (wins.json) + the resume itself ───────── */
+const winLine = (w) => '- ' + w.title + ' — ' + one(w.what).replace(/\s*;\s*/g, '; ').slice(0, 220) + ' (' + w.repo + ', ' + w.date.slice(0, 7) + ')';
+function viewCareer() {
+  const R = REPORT || {}, sk = state.skill;
+  const counts = {}; WINS.forEach((w) => { counts[w.skill] = (counts[w.skill] || 0) + 1; });
+  const ws = WINS.filter((w) => !sk || w.skill === sk);
+  const shown = ws.slice(0, state.allWins ? 120 : 15);
+  const winRow = (w) => { const x = findEntry(w); return '<div class="win"><div class="wh"><b>' + esc(w.title) + '</b><span class="age"><span class="chip">' + esc(w.repo) + '</span> ' + esc(fmtDay(w.date)) + (w.verified ? ' · <span style="color:var(--done)">✓ proof</span>' : '') + '</span></div><div class="muted">' + md(clip(w.what, 260)) + '</div>' + (x ? '<button class="link" data-act="goentry" data-id="' + x.id + '">Open entry</button>' : '') + '</div>'; };
+  const wk = R.weekWins || [];
+  const head = '<section class="verdict glass"><div class="lbl">Career · built from your logs</div><div class="big">' + WINS.length + ' resume-grade wins on record' + (wk.length ? ', ' + wk.length + ' from this week' : '') + '.</div>' +
+    '<div class="coach">A win = done, not tooling, and carries proof: a number, a before→after, or a real check. Log numbers in What and this page writes your resume for you.</div></section>';
+  const areas = (R.areas || []).slice(0, 6);
+  const side = '<aside><section class="card glass"><h2>Filter by skill</h2><div class="pills"><button class="pill" data-act="skill" data-k="" aria-pressed="' + !sk + '">All · ' + WINS.length + '</button>' +
+    Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => '<button class="pill" data-act="skill" data-k="' + esc(k) + '" aria-pressed="' + (sk === k) + '">' + esc(k) + ' · ' + n + '</button>').join('') + '</div>' +
+    '<p style="margin-top:12px"><button class="btn primary" data-act="copywins">Copy top 20 as resume bullets</button></p><p class="faint">Paste them into your resume draft, then edit to taste.</p></section>' +
+    (areas.length ? '<section class="card glass"><h2>Depth you can claim <span class="n">last 4 weeks</span></h2>' + areas.map((a) => '<div class="rd"><span class="t">' + (a.trendPct == null ? 'new' : (a.trendPct >= 0 ? '+' : '') + a.trendPct + '%') + '</span><span><b>' + esc(a.skill) + '</b></span><span class="hl">' + a.recent + ' topic hits · ' + esc(a.topics.slice(0, 4).join(', ')) + '</span></div>').join('') + '</section>' : '') + '</aside>';
+  const main = '<div>' + (wk.length && !sk ? '<section class="card glass"><h2>This week\'s wins <span class="n">' + wk.length + '</span></h2>' + wk.map(winRow).join('') + '</section>' : '') +
+    '<section class="card glass"><h2>Resume bank <span class="n">' + ws.length + (sk ? ' in ' + esc(sk) : '') + ' · strongest first</span></h2>' + (shown.map(winRow).join('') || '<p class="empty">No wins yet. Done entries with a number or a check land here.</p>') +
+    (ws.length > 15 ? '<div class="more"><span></span><button class="link" data-act="allwins">' + (state.allWins ? 'Show top 15' : 'Show more') + '</button></div>' : '') + '</section></div>';
+  return head + '<div class="grid2">' + main + side + '</div>';
+}
+
+// Checklists + lessons from each chore folder's TODO.md and LEARNINGS.md. Ticks are kept in this browser (localStorage); the .md files stay the source.
+const chkKey = (dir, i) => 'dobby-chk:' + dir + ':' + i;
+const chkGet = (k) => { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } };
+function choresPanels() {
+  const line = (dir, l, i) => {
+    const cb = /^- \[( |x)\] (.*)$/.exec(l);
+    if (cb) { const on = chkGet(chkKey(dir, i)) || cb[1] === 'x'; return '<label style="display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer"><input type="checkbox" data-act="chk" data-k="' + chkKey(dir, i) + '"' + (on ? ' checked' : '') + ' style="margin-top:4px"><span' + (on ? ' class="faint" style="text-decoration:line-through"' : '') + '>' + esc(cb[2]) + '</span></label>'; }
+    const h = /^(#{1,3}) (.*)$/.exec(l);
+    if (h) return '<div style="margin:14px 0 4px;font-weight:600;color:var(--muted)">' + esc(h[2]) + '</div>';
+    return l.trim() ? '<div class="muted" style="padding:2px 0">' + esc(l) + '</div>' : '';
+  };
+  return CHORES.map((c) => {
+    const rows = c.text.split('\n');
+    const boxes = rows.map((l, i) => /^- \[( |x)\]/.test(l) ? chkGet(chkKey(c.dir, i)) || /^- \[x\]/.test(l) : null).filter((v) => v !== null);
+    const head = c.kind === 'todo' ? '☑ Test & deploy checklist <span class="n">' + boxes.filter(Boolean).length + ' / ' + boxes.length + ' · ' + esc(c.dir) + '</span>' : '💡 What I learnt <span class="n">' + esc(c.dir) + '</span>';
+    return '<section class="card glass" style="margin-top:14px"><h2>' + head + '</h2>' + rows.map((l, i) => line(c.dir, l, i)).join('') + '</section>';
+  }).join('');
+}
+
+
+/* ───────── SETUP: install status + commands ───────── */
 function viewSetup() {
   const S = SETUP, c = S.cfg || {};
   const CMD = {
@@ -595,11 +820,9 @@ function viewSetup() {
     rebuild: 'python3 scripts/build_dashboard.py',
     git: 'node scripts/dlog.mjs import git /path/to/repo --since "6 months ago"',
   };
-  const row = (ok, title, detail, cmd, cmdLabel) => '<div class="row" style="margin:12px 0"><b>' +
-    '<span class="' + (ok ? 'ok' : 'faint') + '" aria-hidden="true">' + (ok ? '✓' : '○') + '</span> ' + esc(title) + '</b><div>' +
+  const row = (ok, title, detail, cmd, cmdLabel) => '<div class="srow"><b><span style="color:' + (ok ? 'var(--done)' : 'var(--faint)') + '" aria-hidden="true">' + (ok ? '✓' : '○') + '</span> ' + esc(title) + '</b>' +
     '<p class="faint" style="margin:4px 0 8px">' + detail + '</p>' +
-    (cmd ? '<button class="btn" data-act="copytxt" data-txt="' + esc(cmd) + '">' + esc(cmdLabel || 'Copy command') + '</button> <code>' + esc(cmd) + '</code>' : '') +
-    '</div></div>';
+    (cmd ? '<button class="btn" data-act="copytxt" data-txt="' + esc(cmd) + '">' + esc(cmdLabel || 'Copy command') + '</button> <code>' + esc(cmd) + '</code>' : '') + '</div>';
   const steps =
     row(S.hasConfig, '1. Config', S.hasConfig
       ? 'owner ' + esc(c.owner || '—') + ' · coach ' + esc(c.coach || '—') + ' · domain ' + esc(c.domain || '—') + ' · ' + esc(c.timezone || '—') + '. Re-running init keeps other keys.'
@@ -607,33 +830,27 @@ function viewSetup() {
     row(S.entries > 0, '2. First entry', S.entries > 0
       ? S.entries + ' entries across ' + S.days + ' day(s).'
       : 'Nothing logged yet. One entry shows up on Today, Log and Growth. Want sample data? <code>' + esc(CMD.demo) + '</code>', CMD.log, 'Copy example') +
-    row(S.skill, '3. Claude Code skill', S.skill
-      ? 'Installed in ~/.claude/skills/dobby-log.'
-      : 'Not found in ~/.claude/skills. Install it and the reminder hook in one step.', CMD.install, 'Copy install') +
-    row(S.hook, '4. Reminder hook', S.hook
-      ? 'Registered in ~/.claude/settings.json (quiet nudge, silent 10 min after an entry).'
-      : 'Not registered. Installs with the step above, merges into settings.json, keeps a .dobby-bak backup.', CMD.install, 'Copy install') +
-    '<div class="row" style="margin:12px 0"><b><span class="faint" aria-hidden="true">○</span> 5. Other agents</b><div>' +
-    '<p class="faint" style="margin:4px 0 8px">Not detectable from here. Paste the logging snippet into AGENTS.md, CLAUDE.md or your system prompt. See docs/LOGGING.md.</p></div></div>';
-  const cmds = [['Morning: what is open', CMD.digest], ['Friday: growth rollup', CMD.weekly], ['Lost track after switching repos', CMD.where], ['Rebuild this dashboard', CMD.rebuild], ['Seed from git history', CMD.git]]
-    .map(([l, x]) => '<div class="rd"><span class="t">' + esc(l) + '</span><span class="hl"><code>' + esc(x) + '</code></span><button class="btn" data-act="copytxt" data-txt="' + esc(x) + '">Copy</button></div>').join('');
-  return '<div class="cols"><section class="card glass"><h2>Setup</h2>' +
-    '<p class="faint">Folder: <code>' + esc(S.root || '') + '</code>. Run commands from this folder.</p>' +
-    steps + '</section><aside class="card glass"><h2>Commands</h2>' + cmds +
-    '<p class="faint" style="margin-top:12px">Privacy: everything stays in logs/ as plain markdown. No network, no LLM.</p></aside></div>';
+    row(S.skill, '3. Claude Code skill', S.skill ? 'Installed in ~/.claude/skills/dobby-log.' : 'Not found in ~/.claude/skills. Install it and the reminder hook in one step.', CMD.install, 'Copy install') +
+    row(S.hook, '4. Reminder hook', S.hook ? 'Registered in ~/.claude/settings.json (quiet nudge, silent 10 min after an entry).' : 'Not registered. Installs with the step above, merges into settings.json, keeps a .dobby-bak backup.', CMD.install, 'Copy install') +
+    row(false, '5. Other agents', 'Not detectable from here. Paste the logging snippet into AGENTS.md, CLAUDE.md or your system prompt. See docs/LOGGING.md.');
+  const cmds = [['Morning: what is open', CMD.digest], ['Friday: growth coach', CMD.weekly], ['Lost track after switching repos', CMD.where], ['Rebuild this dashboard', CMD.rebuild], ['Seed from git history', CMD.git]]
+    .map(([l, x]) => '<div class="srow"><b>' + esc(l) + '</b><p style="margin:4px 0 0"><button class="btn" data-act="copytxt" data-txt="' + esc(x) + '">Copy</button> <code>' + esc(x) + '</code></p></div>').join('');
+  return '<div class="grid2"><section class="card glass"><h2>Setup</h2><p class="faint">Folder: <code>' + esc(S.root || '') + '</code>. Run commands from this folder.</p>' + steps + '</section>' +
+    '<aside><section class="card glass"><h2>Commands</h2>' + cmds + '<p class="faint" style="margin-top:12px">Privacy: everything stays in logs/ as plain markdown. No network, no LLM.</p></section></aside></div>';
 }
+
 
 /* ───────── render + events ───────── */
 function render() {
   $('#tabs').innerHTML = TABS.map(([k, l]) => '<button class="tab" role="tab" data-act="tab" data-k="' + k + '" aria-selected="' + (state.tab === k) + '">' + l + '</button>').join('');
-  $('#view').innerHTML = state.tab === 'log' ? viewLog() : state.tab === 'growth' ? viewGrowth() : state.tab === 'explore' ? viewExplore() : state.tab === 'setup' ? viewSetup() : viewToday();
+  $('#view').innerHTML = state.tab === 'log' ? viewLog() : state.tab === 'growth' ? viewGrowth() : state.tab === 'learning' ? viewLearning() : state.tab === 'career' ? viewCareer() : state.tab === 'setup' ? viewSetup() : viewToday();
   setHash();
-  if (state.tab === 'explore' && state.sub === 'graph') drawGraph();
+  if (state.tab === 'growth') drawGraph();
   if (state.focus != null) { const el = document.getElementById('e' + state.focus); if (el) el.scrollIntoView({ block: 'center' }); state.focus = null; }
 }
 const toast = (m) => { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 2400); };
-const copy = (txt) => {
-  const done = () => toast('Copied. Paste in a terminal, from the dobby-log folder.');
+const copy = (txt, msg) => {
+  const done = () => toast(msg || 'Copied. Paste in a terminal, from the dobby-log folder.');
   const fb = () => { const a = document.createElement('textarea'); a.value = txt; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Copy failed'); } a.remove(); };
   try { navigator.clipboard.writeText(txt).then(done, fb); } catch (e) { fb(); }
 };
@@ -642,17 +859,23 @@ document.addEventListener('click', (ev) => {
   const t = ev.target.closest('[data-act]'); if (!t) return;
   const a = t.dataset.act, id = +t.dataset.id;
   if (a === 'tab') go(t.dataset.k);
+  if (a === 'chk') { try { localStorage.setItem(t.dataset.k, t.checked ? '1' : '0'); } catch (e) { /* private mode */ } render(); }
   else if (a === 'toggle') { state.open.has(id) ? state.open.delete(id) : state.open.add(id); const y = window.scrollY; render(); window.scrollTo({ top: y }); }
   else if (a === 'goentry') { const e = ALL[id]; state.q = ''; $('#q').value = ''; state.status.clear(); state.repo = ''; state.agent = ''; state.open.add(id); go('log', { day: e.date, focus: id }); }
   else if (a === 'day') { state.day = t.dataset.d; render(); window.scrollTo({ top: 0 }); }
   else if (a === 'status') { const k = t.dataset.k; state.status.has(k) ? state.status.delete(k) : state.status.add(k); render(); }
   else if (a === 'sort') { state.newest = !state.newest; render(); }
   else if (a === 'expandall') { const ids = (state.q ? ALL.filter(matchEntry) : ALL.filter((e) => e.date === state.day && matchEntry(e))).map((e) => e.id); const all = ids.every((i) => state.open.has(i)); ids.forEach((i) => (all ? state.open.delete(i) : state.open.add(i))); render(); }
-  else if (a === 'sub') { state.sub = t.dataset.k; render(); }
   else if (a === 'clearq') { state.q = ''; $('#q').value = ''; render(); }
-  else if (a === 'allopen') go('explore', { sub: 'kanban' });
+  else if (a === 'allopen') { state.allOpen = !state.allOpen; render(); }
+  else if (a === 'alltopics') { state.allTopics = !state.allTopics; render(); }
+  else if (a === 'alltodo') { state.allTodo = !state.allTodo; render(); }
+  else if (a === 'allwins') { state.allWins = !state.allWins; render(); }
+  else if (a === 'skill') { state.skill = t.dataset.k; render(); }
+  else if (a === 'topic') { showTopic(t.dataset.k); const b = $('#cy'); if (b) b.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  else if (a === 'copytxt') copy(t.dataset.txt, 'Copied.');
+  else if (a === 'copywins') copy(WINS.slice(0, 20).map(winLine).join('\n'), 'Copied 20 resume bullets.');
   else if (a === 'copysweep') copy(sweepCmd());
-  else if (a === 'copytxt') copy(t.dataset.txt);
 });
 document.addEventListener('change', (ev) => { if (ev.target.id === 'repoSel') { state.repo = ev.target.value; render(); } if (ev.target.id === 'agentSel') { state.agent = ev.target.value; render(); } });
 let qTimer; $('#q').addEventListener('input', (ev) => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = ev.target.value.trim(); if (state.q) state.tab = 'log'; render(); }, 140); });
@@ -667,6 +890,7 @@ window.addEventListener('resize', () => { const w = innerWidth >= 1400, m = inne
 
 $('#meta').textContent = DAYS.length + ' days · ' + ALL.length + ' entries';
 $('#legend').textContent = 'Built from logs/YYYY-MM-DD.md. Rebuild: python3 scripts/build_dashboard.py. Press / to search.';
+parseHash();
 if (!location.hash && !DAYS.length) state.tab = 'setup'; // fresh install: land on the guide
-parseHash(); render();
+render();
 </script>

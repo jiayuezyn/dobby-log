@@ -162,6 +162,88 @@ def main():
     cfg_file = ROOT / "dobby.config.json"
     cfg = json.loads(cfg_file.read_text(encoding="utf-8")) if cfg_file.exists() else {"owner": "friend", "coach": "drill", "domain": "engineering"}
     html = html.replace("/*__CONFIG__*/{}", json.dumps(cfg, ensure_ascii=False))
+    # To-do ledger (optional, written by your own tooling) (scripts/dtodo.mjs): append-only events folded into one record per to-do.
+    todos = {}
+    todo_file = LOGS / "todos.jsonl"
+    if todo_file.exists():
+        for ln in todo_file.read_text(encoding="utf-8").splitlines():
+            try:
+                e = json.loads(ln)
+            except Exception:
+                continue
+            if e.get("op") == "add":
+                todos[e["id"]] = {"id": e["id"], "title": e.get("title", ""), "repo": e.get("repo"), "due": e.get("due"), "note": e.get("note") or "",
+                                  "created": e.get("date"), "status": "pending", "delays": [], "done": None}
+            t = todos.get(e.get("id"))
+            if not t:
+                continue
+            if e["op"] == "done":
+                t["status"], t["done"] = "done", e.get("date")
+                t["note"] = e.get("note") or t["note"]
+            elif e["op"] == "delay":
+                t["delays"].append({"date": e.get("date"), "from": t["due"], "to": e.get("to"), "why": e.get("why")})
+                t["due"] = e.get("to")
+            elif e["op"] == "drop":
+                t["status"], t["note"] = "dropped", e.get("why") or t["note"]
+    html = html.replace("/*__TODOS__*/[]", json.dumps(list(todos.values()), ensure_ascii=False).replace("</", "<\\/"))
+    # Per-chore checklists (chores/*/TODO.md) and lessons (chores/*/LEARNINGS.md), shown under the Todo tab.
+    chores = []
+    for kind, name in (("todo", "TODO.md"), ("learnt", "LEARNINGS.md")):
+        for f in sorted((ROOT / "chores").glob("*/" + name)):
+            chores.append({"dir": f.parent.name, "kind": kind, "text": f.read_text(encoding="utf-8")})
+    html = html.replace("/*__CHORES__*/[]", json.dumps(chores, ensure_ascii=False).replace("</", "<\\/"))
+    # Optional learning system (learning/): SRS state, cards, review sheets, curriculum lessons.
+    learn = {"state": None, "cards": [], "sheets": [], "weeks": [], "tips": []}
+    learn_dir = ROOT / "learning"
+    if learn_dir.exists():
+        state_file = learn_dir / "state.json"
+        if state_file.exists():
+            try:
+                learn["state"] = json.loads(state_file.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+        cards_file = learn_dir / "cards.jsonl"
+        if cards_file.exists():
+            for ln in cards_file.read_text(encoding="utf-8").splitlines():
+                try:
+                    learn["cards"].append(json.loads(ln))
+                except Exception:
+                    continue
+        for f in sorted(learn_dir.glob("reviews/*.md")):
+            txt = f.read_text(encoding="utf-8")
+            qn = txt.count("- [ ]")
+            answered = 0
+            for blk in re.split(r"- \[ \]", txt)[1:]:
+                seg = blk.split("A:", 1)
+                if len(seg) < 2:
+                    continue
+                rest = seg[1].lstrip("\n")
+                if rest.strip():
+                    first = rest.lstrip().splitlines()[0].strip()
+                    if first.startswith("- [") or first.startswith("Next review"):
+                        continue
+                    answered += 1
+            learn["sheets"].append({"date": f.stem, "file": str(f.relative_to(ROOT)), "questions": qn, "answered": answered})
+        cur = learn_dir / "CURRICULUM.md"
+        if cur.exists():
+            cur_week = None
+            for ln in cur.read_text(encoding="utf-8").splitlines():
+                wm = re.match(r"^\*\*(Foundations|Week \d+)[^*]*\*\*\s*(?:\([^)]*\))?\s*$", ln)
+                if wm:
+                    name = ln.strip().strip("*").split(" (")[0].replace("—", "·")
+                    cur_week = {"name": name.strip(), "lessons": []}
+                    learn["weeks"].append(cur_week)
+                    continue
+                lm = re.match(r"^(\d+)\.\s+\*?\*?(.*?)\*?\*?:?\s*(.*)$", ln)
+                if lm and cur_week is not None:
+                    raw = lm.group(2).replace("*", "").strip()
+                    title = (raw.split(":")[0] if not raw.lower().startswith(("apply", "capstone")) else raw).strip()
+                    cur_week["lessons"].append({"n": int(lm.group(1)), "title": title or "(untitled)", "apply": ("**Apply" in ln or "**Capstone" in ln)})
+                    continue
+                tm = re.match(r"^\|\s*\*(.+)\*\s*\|\s*(.+?)\s*\|\s*$", ln)
+                if tm:
+                    learn["tips"].append({"k": tm.group(1).replace("*", "").strip(), "v": tm.group(2).replace("**", "").strip()})
+    html = html.replace("/*__LEARNING__*/null", json.dumps(learn, ensure_ascii=False).replace("</", "<\\/"))
     # Setup page status, read on this machine at build time. Hook/skill checks look at the default Claude Code paths.
     skill_file = Path.home() / ".claude" / "skills" / "dobby-log" / "SKILL.md"
     settings_file = Path.home() / ".claude" / "settings.json"
@@ -186,6 +268,20 @@ def main():
     html = html.replace("/*__CYTOSCAPE__*/", cyto)
     html = html.replace("/*__GROWTH__*/[]", json.dumps(growth, ensure_ascii=False).replace("</", "<\\/"))
     html = html.replace("/*__PROFILE__*/''", json.dumps(profile, ensure_ascii=False).replace("</", "<\\/"))
+    # Coach report + resume bank: scripts/weekly.mjs --report is a pure function of the logs (stdlib node, no LLM).
+    import subprocess
+    try:
+        subprocess.run(["node", str(Path(__file__).with_name("weekly.mjs")), "--report"], check=False, timeout=60, capture_output=True)
+    except Exception:
+        pass
+    def load_json(name, dflt):
+        fp = LOGS / name
+        try:
+            return json.loads(fp.read_text(encoding="utf-8")) if fp.exists() else dflt
+        except Exception:
+            return dflt
+    html = html.replace("/*__REPORT__*/null", json.dumps(load_json("growth-report.json", None), ensure_ascii=False).replace("</", "<\\/"))
+    html = html.replace("/*__WINS__*/[]", json.dumps(load_json("wins.json", []), ensure_ascii=False).replace("</", "<\\/"))
     if not fragment:
         head, body = html.split('<div class="app">', 1)
         html = ('<!doctype html>\n<html lang="en">\n<head>\n'

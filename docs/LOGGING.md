@@ -59,11 +59,13 @@ Lost track after switching repos? run: sh "$DLOG" where
 Fragments, no filler, one line per field, `X -> Y` for cause, exact technical terms and error text. Log **real work only**; skip chat and Q&A; one entry per checkpoint, not per prompt. No secrets or PII.
 
 ## Dashboard
-`python3 scripts/build_dashboard.py` -> `dashboard/dobby-viewer.html` (or `--rebuild` on any `dlog` call). Four tabs:
-- **Today**: one "Next up", your top open threads (click to expand What/Why/Next), today's counts, 14-day rhythm, and a collapsed cleanup list for stale threads (one button copies the close-all commands).
+`python3 scripts/build_dashboard.py` -> `dashboard/dobby-viewer.html` (or `--rebuild` on any `dlog` call). The build also runs `weekly.mjs --report`, which writes `logs/growth-report.json` and `logs/wins.json`. Tabs:
+- **Today**: one "Next up", your top open threads (click to expand What/Why/Next), today's counts, 14-day rhythm, recently done, and a collapsed cleanup list for stale threads (one button copies the close-all commands).
 - **Log**: day rail, filters (status, repo, agent), collapsed entries (title + one-line headline; click for What/Why/Next), EOD conclusion on top, global search (press `/`).
-- **Growth**: one verdict, this week's one change, up to 3 suggestions each with evidence entries, three numbers. Patterns, reflection and weekly snapshots are folded under "More".
-- **Explore**: activity heatmap, kanban, topic graph.
+- **Growth**: the coach's week in one line, what grew, what to stretch next, one experiment; a scoreboard (last 7 days vs the 7 before, with weekly sparklines), skill areas, a topic x week heatmap and a topic graph.
+- **Career**: the resume bank. Every done entry that carries proof (a number, a before -> after, or a real check), scored strongest first, filterable by skill, one button copies the top 20 as resume bullets.
+- **Setup**: install status and the everyday commands.
+- **Learn** (only if `learning/state.json` exists) and an **On you** to-do card (only if `logs/todos.jsonl` exists) are optional hooks for your own tooling.
 
 Entry headline = the optional `--sum "short line"`, else the first sentence of `--what`. `dlog` notes when `--what` runs past 200 characters.
 Light and dark follow the OS. No external fonts or network calls.
@@ -72,7 +74,7 @@ Light and dark follow the OS. No external fonts or network calls.
 `logs/token-ledger.jsonl`, one JSON row per logging run: `{log_date, time_local, title, kind, tokens, tool_uses, duration_ms}`. `dlog` itself costs ~0; rows exist for runs that used a subagent (11k–36k tokens each — the reason `dlog` exists). Add yours with `--tokens N` or `dlog cost`.
 
 ## Config
-`DOBBY_HOME` (point at a dobby folder) · `DLOG_AGENT` (default agent name). Needs `node` ≥ 18 for `dlog`/`dlog-mcp`, `python3` for the dashboard. Timezone: `DOBBY_TZ` > `timezone` in `dobby.config.json` > this machine's zone.
+`DOBBY_HOME` (point at a dobby folder) · `DLOG_AGENT` (default agent name) · `DLOG_TODAY` (pin "today" for the coach, e.g. to build the demo as of its last day). Needs `node` ≥ 18 for `dlog`/`dlog-mcp`, `python3` for the dashboard. Timezone: `DOBBY_TZ` > `timezone` in `dobby.config.json` > this machine's zone.
 
 ## Files
 `scripts/dlog` + `dlog.mjs` (CLI) · `scripts/dlog-mcp.mjs` (MCP server) · `scripts/build_dashboard.py` + `dashboard_template.html` · `logs/` (diary, feed JSONs, ledger) · `hooks/dobby-log-reminder.sh` · `skills/dobby-log/SKILL.md` (agent-facing rules).
@@ -80,7 +82,7 @@ Light and dark follow the OS. No external fonts or network calls.
 ## Growth loop (self-improvement)
 | Command | Does |
 |---|---|
-| `dlog weekly` | prompt-pattern rollup + growth metrics, compares vs prev week, appends `logs/growth.jsonl`, updates `profile.md` |
+| `dlog weekly` | growth coach: last 7 calendar days vs the 7 before, one strength, one stretch, one experiment; saves one snapshot per week to `logs/growth.jsonl`, writes `logs/growth-report.json` + `logs/wins.json` (resume bank), updates `profile.md` |
 | `dlog digest [--all\|--days N]` | read view: OPEN threads / BLOCKS / LOOPS / HABITS |
 
 Habit: run `dlog digest` every morning (clear decision gates), `dlog weekly` every Friday (see your patterns). `profile.md` = living growth profile; hand-edit the archetype/goals sections, scores auto-update.

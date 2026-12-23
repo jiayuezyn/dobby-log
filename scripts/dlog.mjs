@@ -113,7 +113,7 @@ if (cmd === "cost") {
 //   dlog init [--owner N] [--coach C] [--domain D] [--tz ZONE] [--demo] [--install] [--dry-run] [--no-build] [--yes]
 //   --install also takes [--skills-dir DIR] [--settings FILE] (default ~/.claude/skills and ~/.claude/settings.json)
 if (cmd === "init") {
-  const COACHES = ["drill", "mirror", "strategist", "gardener", "kinetic"], DOMAINS = ["engineering", "life"];
+  const COACHES = ["mentor", "drill", "mirror", "strategist", "gardener", "kinetic"], DOMAINS = ["engineering", "life"];
   const validTz = (z) => { try { new Intl.DateTimeFormat("en", { timeZone: z }); return true; } catch { return false; } };
   const home = process.env.HOME || process.env.USERPROFILE || "";
   const dry = !!flags["dry-run"];
